@@ -1,0 +1,15 @@
+{
+  "id": "cad_keychain",
+  "name": "Keychains",
+  "category": "cad_rules",
+  "tags": ["keychain", "cad", "engineering"],
+  "description": "Rules for printable keychains and tags.",
+  "rules": [
+    "Include a reinforced ring hole.",
+    "Keep raised text thick and readable.",
+    "Use chamfered or filleted outer edges."
+  ],
+  "examples": [
+    "Name keychain with reinforced 5 mm ring hole."
+  ]
+}

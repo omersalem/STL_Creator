@@ -1,0 +1,16 @@
+{
+  "id": "engineering_spec_defaults",
+  "name": "Engineering Spec Defaults",
+  "category": "engineering",
+  "tags": ["engineering", "cad", "spec"],
+  "description": "Default values used when CAD prompts omit manufacturing details.",
+  "rules": [
+    "Default material is PLA.",
+    "Default process is FDM.",
+    "Default support-free target is true when feasible.",
+    "Default validation threshold is 80."
+  ],
+  "examples": [
+    "Object: Phone Stand; Material: PLA; Printer: FDM; Export: STL."
+  ]
+}

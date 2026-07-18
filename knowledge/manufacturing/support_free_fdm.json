@@ -1,0 +1,15 @@
+{
+  "id": "manufacturing_support_free_fdm",
+  "name": "Support-Free FDM",
+  "category": "manufacturing",
+  "tags": ["fdm", "support_free", "manufacturing", "cad"],
+  "description": "Manufacturing rules for minimizing support material in FDM prints.",
+  "rules": [
+    "Prefer self-supporting angles and broad bases.",
+    "Use chamfers instead of unsupported horizontal ledges.",
+    "Orient the model so functional faces print cleanly."
+  ],
+  "examples": [
+    "Phone stand with angled rear support and chamfered transitions."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "style_cartoon",
+  "name": "Cartoon Style",
+  "category": "styles",
+  "tags": ["cartoon", "character", "style"],
+  "description": "Cartoon styling for robust printable figures.",
+  "rules": [
+    "Use exaggerated but sturdy proportions.",
+    "Keep details bold and readable.",
+    "Round sharp corners and protrusions."
+  ],
+  "examples": [
+    "Cartoon teacher with oversized book and simple face."
+  ]
+}

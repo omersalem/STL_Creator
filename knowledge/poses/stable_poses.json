@@ -1,0 +1,15 @@
+{
+  "id": "pose_stable",
+  "name": "Stable Poses",
+  "category": "poses",
+  "tags": ["pose", "character", "printability", "mug topper"],
+  "description": "Stable pose rules for miniatures and toppers.",
+  "rules": [
+    "Use a wide stance, seated pose, or integrated base.",
+    "Keep arms close to the body when possible.",
+    "Connect props to the body, base, or both."
+  ],
+  "examples": [
+    "Standing pose with feet merged into a round base."
+  ]
+}

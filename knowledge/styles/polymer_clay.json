@@ -1,0 +1,15 @@
+{
+  "id": "style_polymer_clay",
+  "name": "Polymer Clay Style",
+  "category": "styles",
+  "tags": ["polymer", "polymer_clay", "character", "style"],
+  "description": "Handmade polymer-clay style with smooth simplified volumes.",
+  "rules": [
+    "Use smooth clay-like surface transitions.",
+    "Favor rounded lumped forms over high-frequency texture.",
+    "Use simple layered details that can print cleanly."
+  ],
+  "examples": [
+    "Polymer clay graduation topper with soft rounded cap and gown."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "character_doctor",
+  "name": "Doctor Character",
+  "category": "characters",
+  "tags": ["doctor", "character", "professional"],
+  "description": "Medical professional character cues for printable figures.",
+  "rules": [
+    "Use a readable lab coat silhouette.",
+    "Merge stethoscopes and small tools into the body or base.",
+    "Keep glasses, badges, and accessories thick enough for printing."
+  ],
+  "examples": [
+    "Cute doctor figure with a stethoscope on a stable round base."
+  ]
+}

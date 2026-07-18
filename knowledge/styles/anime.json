@@ -1,0 +1,15 @@
+{
+  "id": "style_anime",
+  "name": "Anime Style",
+  "category": "styles",
+  "tags": ["anime", "character", "style"],
+  "description": "Anime-inspired printable character styling.",
+  "rules": [
+    "Use expressive eyes and simplified facial planes.",
+    "Avoid extremely thin hair spikes.",
+    "Keep silhouette readable from the front."
+  ],
+  "examples": [
+    "Anime doctor with simplified hair and expressive eyes."
+  ]
+}

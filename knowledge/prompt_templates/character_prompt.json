@@ -1,0 +1,15 @@
+{
+  "id": "template_character_prompt",
+  "name": "Character Prompt Template",
+  "category": "prompt_templates",
+  "tags": ["character", "prompt_template"],
+  "description": "Template guidance for enhanced character prompts.",
+  "rules": [
+    "State role, style, pose, clothing, face, hair, and printability constraints.",
+    "Include negative constraints for fragile and disconnected parts.",
+    "Use the rewritten prompt as the execution source."
+  ],
+  "examples": [
+    "Create a chibi doctor with simplified lab coat and stable base."
+  ]
+}

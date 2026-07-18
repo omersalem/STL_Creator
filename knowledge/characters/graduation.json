@@ -1,0 +1,15 @@
+{
+  "id": "character_graduation",
+  "name": "Graduation Character",
+  "category": "characters",
+  "tags": ["graduation", "graduate", "character"],
+  "description": "Graduation figure cues for caps, gowns, and diploma accessories.",
+  "rules": [
+    "Use a simplified graduation cap with a thick tassel.",
+    "Attach the diploma to the hand or torso.",
+    "Use a broad base for shelf, cake, or mug topper stability."
+  ],
+  "examples": [
+    "Graduation figure with cap, gown, and diploma."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "character_engineer",
+  "name": "Engineer Character",
+  "category": "characters",
+  "tags": ["engineer", "character", "professional"],
+  "description": "Engineer character cues for printable figures.",
+  "rules": [
+    "Use a hard hat, vest, or simple tool as readable role markers.",
+    "Thicken tools and merge them to the hand or torso.",
+    "Avoid thin floating cables or fragile loose details."
+  ],
+  "examples": [
+    "Chibi engineer holding a thick wrench on a stable base."
+  ]
+}

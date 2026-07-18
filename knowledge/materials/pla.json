@@ -1,0 +1,15 @@
+{
+  "id": "material_pla",
+  "name": "PLA",
+  "category": "materials",
+  "tags": ["pla", "fdm", "material"],
+  "description": "Default FDM material assumptions for printable STL jobs.",
+  "rules": [
+    "Use at least 0.8 mm walls for small features.",
+    "Prefer gentle overhangs and support-free orientation.",
+    "Round stress concentration points."
+  ],
+  "examples": [
+    "PLA phone stand with rounded edges and 2.4 mm walls."
+  ]
+}

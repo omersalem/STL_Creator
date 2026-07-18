@@ -1,0 +1,15 @@
+{
+  "id": "character_teacher",
+  "name": "Teacher Character",
+  "category": "characters",
+  "tags": ["teacher", "character", "professional"],
+  "description": "Teacher character cues for printable stylized figures.",
+  "rules": [
+    "Use simple classroom accessories such as a book or pencil.",
+    "Attach small accessories directly to the figure.",
+    "Keep pose upright and balanced."
+  ],
+  "examples": [
+    "Cute teacher figure holding a thick book."
+  ]
+}

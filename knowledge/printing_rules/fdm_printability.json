@@ -1,0 +1,16 @@
+{
+  "id": "printing_fdm",
+  "name": "FDM Printability",
+  "category": "printing_rules",
+  "tags": ["fdm", "printability", "cad", "character"],
+  "description": "Shared printability rules for local FDM workflows.",
+  "rules": [
+    "Require watertight mesh output.",
+    "Avoid non-manifold edges.",
+    "Use minimum feature size of 0.6 mm.",
+    "Use support-free geometry when feasible."
+  ],
+  "examples": [
+    "Support-free PLA object with rounded edges."
+  ]
+}

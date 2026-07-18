@@ -1,0 +1,15 @@
+{
+  "id": "face_cute",
+  "name": "Cute Face",
+  "category": "faces",
+  "tags": ["cute", "character", "face"],
+  "description": "Simple expressive face language for small printable characters.",
+  "rules": [
+    "Use large simplified eyes and a small friendly mouth.",
+    "Avoid deeply recessed tiny facial features.",
+    "Prefer raised or engraved features that survive slicing."
+  ],
+  "examples": [
+    "Round cheeks, simple smile, and large eyes."
+  ]
+}
