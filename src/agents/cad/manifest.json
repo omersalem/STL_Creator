@@ -1,0 +1,20 @@
+{
+  "id": "parametric_cad",
+  "label": "Parametric CAD Pipeline",
+  "route_type": "parametric_cad",
+  "supported_object_types": [
+    "phone stands",
+    "boxes",
+    "cases",
+    "organizers",
+    "keychains",
+    "cookie cutters",
+    "name plates",
+    "medals",
+    "frames",
+    "holders",
+    "mechanical parts"
+  ],
+  "default_skill": "cadquery/generate_stl.md",
+  "expected_outputs": ["model.step", "model.stl"]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "cad_box",
+  "name": "Boxes And Cases",
+  "category": "cad_rules",
+  "tags": ["box", "case", "cad", "engineering"],
+  "description": "Rules for boxes, cases, trays, and containers.",
+  "rules": [
+    "Use uniform wall thickness unless the spec states otherwise.",
+    "Add corner fillets for printability.",
+    "Avoid zero-thickness cuts and self-intersections."
+  ],
+  "examples": [
+    "Rectangular storage box with filleted outer corners."
+  ]
+}

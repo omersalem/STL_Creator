@@ -1,0 +1,15 @@
+{
+  "id": "repair_mesh",
+  "name": "Mesh Repair",
+  "category": "repair_rules",
+  "tags": ["repair", "mesh", "printability"],
+  "description": "Default mesh repair actions for generated STL outputs.",
+  "rules": [
+    "Repair holes before export.",
+    "Merge loose parts unless multi-part output is explicit.",
+    "Remove internal intersecting faces when possible."
+  ],
+  "examples": [
+    "Merge character accessories into the main shell."
+  ]
+}

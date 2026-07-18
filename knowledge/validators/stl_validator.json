@@ -1,0 +1,15 @@
+{
+  "id": "validator_stl",
+  "name": "STL Validator",
+  "category": "validators",
+  "tags": ["validator", "stl", "printability"],
+  "description": "Validation expectations for STL deliverables.",
+  "rules": [
+    "Score must be at least 80 by default.",
+    "Reject missing or empty STL files.",
+    "Flag open edges, non-manifold edges, disconnected bodies, and suspicious scale."
+  ],
+  "examples": [
+    "Run the local STL validation suite after output generation."
+  ]
+}

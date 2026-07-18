@@ -1,0 +1,15 @@
+{
+  "id": "template_cadquery_prompt",
+  "name": "CadQuery Prompt Template",
+  "category": "prompt_templates",
+  "tags": ["cad", "cadquery", "prompt_template"],
+  "description": "Template guidance for CadQuery generation prompts.",
+  "rules": [
+    "Generate CadQuery only from the Engineering Specification.",
+    "Name all dimensions and avoid magic numbers.",
+    "Export STEP and STL for CAD jobs."
+  ],
+  "examples": [
+    "Generate a parametric phone stand from engineering_spec.json."
+  ]
+}

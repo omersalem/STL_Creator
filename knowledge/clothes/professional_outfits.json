@@ -1,0 +1,15 @@
+{
+  "id": "clothes_professional",
+  "name": "Professional Outfits",
+  "category": "clothes",
+  "tags": ["doctor", "engineer", "teacher", "graduation", "clothes"],
+  "description": "Readable professional outfit cues for stylized printable characters.",
+  "rules": [
+    "Prefer simple large clothing shapes over tiny seams.",
+    "Represent pockets, collars, and badges as raised low-relief details.",
+    "Avoid loose straps unless attached to the torso."
+  ],
+  "examples": [
+    "Lab coat, safety vest, gown, or cardigan as simplified solid forms."
+  ]
+}

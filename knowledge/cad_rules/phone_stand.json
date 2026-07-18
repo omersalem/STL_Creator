@@ -1,0 +1,15 @@
+{
+  "id": "cad_phone_stand",
+  "name": "Phone Stand",
+  "category": "cad_rules",
+  "tags": ["phone_stand", "cad", "engineering"],
+  "description": "Parametric rules for support-free phone stands.",
+  "rules": [
+    "Include a stable back support and front retaining lip.",
+    "Default viewing angle is 65 degrees when unspecified.",
+    "Use fillets on load-bearing corners."
+  ],
+  "examples": [
+    "120 mm tall PLA phone stand with a 65 degree viewing angle."
+  ]
+}

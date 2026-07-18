@@ -1,0 +1,15 @@
+{
+  "id": "style_chibi",
+  "name": "Chibi Style",
+  "category": "styles",
+  "tags": ["chibi", "cute", "character"],
+  "description": "Large-head stylized character proportions for printable figurines.",
+  "rules": [
+    "Use a large head and compact body proportions.",
+    "Keep fingers, hair spikes, and accessories thick enough for FDM printing.",
+    "Prefer a single stable base or wide stance."
+  ],
+  "examples": [
+    "Chibi graduation figure holding a diploma on a round base."
+  ]
+}

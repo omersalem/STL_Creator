@@ -1,0 +1,15 @@
+{
+  "id": "hair_printable",
+  "name": "Printable Hair",
+  "category": "hair",
+  "tags": ["hair", "character", "printability"],
+  "description": "Hair modeling rules for robust miniature printing.",
+  "rules": [
+    "Use chunky grouped hair locks instead of thin strands.",
+    "Merge hair volumes into the head.",
+    "Round sharp hair tips."
+  ],
+  "examples": [
+    "Grouped clay-like hair locks around a rounded head."
+  ]
+}

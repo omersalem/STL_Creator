@@ -1,0 +1,15 @@
+{
+  "id": "style_cute",
+  "name": "Cute Style",
+  "category": "styles",
+  "tags": ["cute", "character", "style"],
+  "description": "Soft friendly visual language for printable characters.",
+  "rules": [
+    "Use rounded forms and gentle facial expression.",
+    "Avoid harsh narrow details.",
+    "Make the character readable at small scale."
+  ],
+  "examples": [
+    "Cute engineer figure with rounded helmet and friendly smile."
+  ]
+}

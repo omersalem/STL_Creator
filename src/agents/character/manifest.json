@@ -1,0 +1,19 @@
+{
+  "id": "organic_character",
+  "label": "Organic Character Pipeline",
+  "route_type": "organic_character",
+  "supported_object_types": [
+    "graduation characters",
+    "doctors",
+    "engineers",
+    "teachers",
+    "cartoon",
+    "anime",
+    "chibi",
+    "polymer clay",
+    "miniatures",
+    "mug toppers"
+  ],
+  "default_skill": "blender/generate_character.md",
+  "expected_outputs": ["model.stl", "model.obj"]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "cad_cookie_cutter",
+  "name": "Cookie Cutters",
+  "category": "cad_rules",
+  "tags": ["cookie_cutter", "cad", "engineering"],
+  "description": "Rules for thin-wall cutters and pastry tools.",
+  "rules": [
+    "Use a thickened top rim for hand comfort.",
+    "Keep cutting walls continuous and watertight.",
+    "Avoid fragile isolated islands unless bridged."
+  ],
+  "examples": [
+    "Heart cookie cutter with continuous cutting wall and rounded handle rim."
+  ]
+}
