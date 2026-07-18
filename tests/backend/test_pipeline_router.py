@@ -32,7 +32,7 @@ def test_routes_cad_prompt_to_parametric_cad() -> None:
     assert "phone stand" in decision.reason
 
 
-def test_manual_cadquery_engine_keeps_auditable_route() -> None:
+def test_manual_cadquery_engine_overrides_classifier() -> None:
     request = PipelineRequest(
         prompt="A chibi engineer holding a wrench",
         requested_engine="cadquery",
@@ -42,5 +42,5 @@ def test_manual_cadquery_engine_keeps_auditable_route() -> None:
     plan = compose_pipeline_plan(request)
 
     assert plan.requested_engine == "cadquery"
-    assert plan.pipeline == "organic_character"
-    assert plan.selected_engine == "blender"
+    assert plan.pipeline == "parametric_cad"
+    assert plan.selected_engine == "cadquery"

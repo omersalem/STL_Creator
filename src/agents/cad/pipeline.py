@@ -152,7 +152,8 @@ def _render_spec_markdown(spec: EngineeringSpec) -> str:
     lines = [
         "# Engineering Specification",
         "",
-        "Use this specification as the source of truth. Do not generate CadQuery from `prompt.md` directly.",
+        "Use this specification as the source of truth. Do not generate CadQuery "
+        "from `prompt.md` directly.",
         "",
         f"- Object: {spec.object_type}",
         f"- Material: {spec.material}",
@@ -178,7 +179,8 @@ def _render_cadquery_prompt(spec: EngineeringSpec, packs: list[KnowledgePack]) -
         "Generate CadQuery code only from `artifacts/engineering_spec.json` and this prompt.",
         "Do not generate CadQuery directly from the raw user prompt.",
         "",
-        f"Create a parametric {spec.object_type} for {spec.material} {spec.printer_process} printing.",
+        f"Create a parametric {spec.object_type} for "
+        f"{spec.material} {spec.printer_process} printing.",
         "",
         "## Required CAD Rules",
         "- Export both STEP and STL.",

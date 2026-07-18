@@ -28,6 +28,8 @@ from backend.app.schemas.jobs import (
     OutputFile,
 )
 from backend.app.services.validator import run_validation_suite
+from src.shared.models import PipelineRequest
+from src.shared.router import compose_pipeline_plan
 
 # ---------------------------------------------------------------------------
 # Defaults
@@ -59,6 +61,18 @@ _WORKSPACE_TEMPLATE = """\
 | Engine Mode | {engine_mode} |
 | Quality | {quality} |
 | **Selected Skill** | `{selected_skill}` |
+
+## Pipeline Plan
+
+| Field | Value |
+|---|---|
+| Pipeline | {pipeline} |
+| Route Confidence | {route_confidence} |
+| Route Reason | {route_reason} |
+| Intermediate Artifacts | {intermediate_artifacts} |
+
+Do not generate from `prompt.md` directly. Use the intermediate artifacts listed
+above as the execution source.
 
 ## User Prompt
 
@@ -98,10 +112,16 @@ def _build_workspace_md(
     input_files: list[str],
     expected_outputs: list[str],
     selected_skill: str | None = None,
+    pipeline: str = "unplanned",
+    route_confidence: str = "0.00",
+    route_reason: str = "pipeline plan not available",
+    intermediate_artifacts: list[str] | None = None,
 ) -> str:
     input_list = "\n".join(f"- `{f}`" for f in input_files) or "_None_"
     output_list = "\n".join(f"- `{o}`" for o in expected_outputs) or "_None_"
     skill_display = selected_skill or "auto (not routed)"
+    artifact_list = intermediate_artifacts or []
+    artifact_display = "<br>".join(f"`{path}`" for path in artifact_list) or "_None_"
     return _WORKSPACE_TEMPLATE.format(
         job_id=job_id,
         created_at=created_at,
@@ -114,6 +134,10 @@ def _build_workspace_md(
         input_files=input_list,
         expected_outputs=output_list,
         selected_skill=skill_display,
+        pipeline=pipeline,
+        route_confidence=route_confidence,
+        route_reason=route_reason,
+        intermediate_artifacts=artifact_display,
     )
 
 
@@ -173,8 +197,21 @@ class WorkspaceManager:
             except Exception as e:
                 logger.warning(f"Failed to decode/save uploaded image: {e}")
 
+        pipeline_request = PipelineRequest(
+            prompt=payload.prompt,
+            additional_instructions=payload.additional_instructions,
+            requested_engine=payload.engine_mode,
+            quality=payload.quality,
+            selected_skill=payload.selected_skill,
+        )
+        pipeline_plan = compose_pipeline_plan(pipeline_request)
+        for artifact in pipeline_plan.intermediate_artifacts:
+            artifact_path = job_dir / artifact.path
+            artifact_path.parent.mkdir(parents=True, exist_ok=True)
+            artifact_path.write_text(artifact.content, encoding="utf-8")
+
         # Determine expected outputs
-        expected = _ENGINE_OUTPUTS.get(payload.engine_mode, _ENGINE_OUTPUTS["auto"])
+        expected = _ENGINE_OUTPUTS.get(pipeline_plan.selected_engine, _ENGINE_OUTPUTS["auto"])
 
         # Build job.json
         job_data: dict = {
@@ -183,14 +220,15 @@ class WorkspaceManager:
             "status": "pending",
             "preferred_ai": payload.preferred_ai,
             "engine_mode": payload.engine_mode,
-            "selected_engine": None,
+            "selected_engine": pipeline_plan.selected_engine,
             "quality": payload.quality,
             "prompt": payload.prompt,
             "additional_instructions": payload.additional_instructions,
-            "selected_skill": payload.selected_skill,
+            "selected_skill": pipeline_plan.selected_skill,
             "input_files": input_files,
             "expected_outputs": expected,
             "generated_outputs": [],
+            "pipeline_plan": pipeline_plan.to_job_metadata(),
             "metadata": {},
         }
         (job_dir / "job.json").write_text(
@@ -230,7 +268,13 @@ class WorkspaceManager:
             additional=payload.additional_instructions,
             input_files=input_files,
             expected_outputs=expected,
-            selected_skill=payload.selected_skill,
+            selected_skill=pipeline_plan.selected_skill,
+            pipeline=pipeline_plan.pipeline,
+            route_confidence=f"{pipeline_plan.route_confidence:.2f}",
+            route_reason=pipeline_plan.route_reason,
+            intermediate_artifacts=[
+                artifact.path for artifact in pipeline_plan.intermediate_artifacts
+            ],
         )
         (job_dir / "workspace.md").write_text(workspace_content, encoding="utf-8")
 
@@ -242,17 +286,18 @@ class WorkspaceManager:
             status="pending",
             preferred_ai=payload.preferred_ai,
             engine_mode=payload.engine_mode,
-            selected_engine=None,
+            selected_engine=pipeline_plan.selected_engine,
             quality=payload.quality,
             prompt=payload.prompt,
             additional_instructions=payload.additional_instructions,
-            selected_skill=payload.selected_skill,
+            selected_skill=pipeline_plan.selected_skill,
             input_files=input_files,
             expected_outputs=expected,
             generated_outputs=[],
             output_files=[],
             job_folder=str(job_dir.resolve()),
             workspace_md=workspace_content,
+            pipeline_plan=pipeline_plan.to_job_metadata(),
         )
 
     # -----------------------------------------------------------------------
@@ -314,6 +359,7 @@ class WorkspaceManager:
             output_files=output_files,
             job_folder=str(job_dir.resolve()),
             workspace_md=workspace_md,
+            pipeline_plan=data.get("pipeline_plan"),
         )
 
     def get_status(self, job_id: str) -> JobStatus | None:

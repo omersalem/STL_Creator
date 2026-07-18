@@ -120,6 +120,13 @@ class JobResponse(BaseModel):
     output_files: list[OutputFile] = Field(default_factory=list)
     job_folder: str = Field(description="Absolute path to the job folder.")
     workspace_md: str = Field(default="", description="Contents of workspace.md.")
+    pipeline_plan: dict[str, object] | None = Field(
+        default=None,
+        description=(
+            "Pipeline routing, intermediate artifacts, knowledge references, "
+            "and validation policy."
+        ),
+    )
 
     model_config = _CamelConfig
 

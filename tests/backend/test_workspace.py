@@ -278,3 +278,58 @@ def test_get_job_file_reads_log_and_code(tmp_jobs_root: Path) -> None:
         repair_file.write_text("print('repair')", encoding="utf-8")
         assert mgr.get_job_file(job.id, "code") == "print('repair')"
 
+
+def test_create_job_writes_pipeline_plan_for_cad(tmp_jobs_root: Path) -> None:
+    """Auto-routed CAD jobs must write pipeline metadata and spec artifacts."""
+    with patch("backend.app.services.workspace.DEFAULT_JOBS_ROOT", tmp_jobs_root):
+        mgr = WorkspaceManager()
+        job = mgr.create_job(
+            _make_payload(
+                prompt="Phone stand for PLA, height 120 mm, support free",
+                engine_mode="auto",
+            )
+        )
+
+    job_dir = Path(job.job_folder)
+    job_data = json.loads((job_dir / "job.json").read_text(encoding="utf-8"))
+
+    assert job_data["pipeline_plan"]["pipeline"] == "parametric_cad"
+    assert (job_dir / "artifacts" / "engineering_spec.json").exists()
+    assert (job_dir / "artifacts" / "cadquery_prompt.md").exists()
+    assert job.pipeline_plan is not None
+
+
+def test_create_job_writes_pipeline_plan_for_character(tmp_jobs_root: Path) -> None:
+    """Auto-routed character jobs must write enhanced prompt artifacts."""
+    with patch("backend.app.services.workspace.DEFAULT_JOBS_ROOT", tmp_jobs_root):
+        mgr = WorkspaceManager()
+        job = mgr.create_job(
+            _make_payload(
+                prompt="Cute chibi doctor graduation character mug topper",
+                engine_mode="auto",
+            )
+        )
+
+    job_dir = Path(job.job_folder)
+    job_data = json.loads((job_dir / "job.json").read_text(encoding="utf-8"))
+
+    assert job_data["pipeline_plan"]["pipeline"] == "organic_character"
+    assert (job_dir / "artifacts" / "enhanced_prompt.json").exists()
+    assert (job_dir / "artifacts" / "enhanced_prompt.md").exists()
+
+
+def test_workspace_md_forbids_raw_prompt_execution(tmp_jobs_root: Path) -> None:
+    """workspace.md must point executors to intermediate artifacts, not raw prompts."""
+    with patch("backend.app.services.workspace.DEFAULT_JOBS_ROOT", tmp_jobs_root):
+        mgr = WorkspaceManager()
+        job = mgr.create_job(
+            _make_payload(
+                prompt="Phone stand for PLA",
+                engine_mode="auto",
+            )
+        )
+
+    assert "Pipeline Plan" in job.workspace_md
+    assert "Do not generate from `prompt.md` directly." in job.workspace_md
+    assert "artifacts/engineering_spec.json" in job.workspace_md
+

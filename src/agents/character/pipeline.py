@@ -86,7 +86,8 @@ def _build_enhanced_prompt(
     rewritten_prompt = (
         f"Create a {style_phrase} {role} character designed as a 3D-printable STL. "
         "Use simplified readable forms, a stable stance or base, expressive friendly face, "
-        "merged accessories, softened details, and thickened fragile features suitable for FDM printing."
+        "merged accessories, softened details, and thickened fragile features suitable "
+        "for FDM printing."
     )
     additional = _summarize(request.additional_instructions)
     if additional:
@@ -102,8 +103,10 @@ def _build_enhanced_prompt(
             "Avoid non-manifold geometry.",
             "Use minimum wall thickness of at least 0.8 mm.",
             "Thicken hair, fingers, glasses, tools, diplomas, and accessories.",
-            "Merge loose parts into a single printable model unless a multi-part model is requested.",
-        ] + rules,
+            "Merge loose parts into a single printable model unless a multi-part "
+            "model is requested.",
+            *rules,
+        ],
         negative_constraints=[
             "No floating disconnected parts.",
             "No thin unsupported spikes.",

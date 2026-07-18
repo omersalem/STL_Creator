@@ -11,7 +11,10 @@ from src.shared.models import PipelinePlan, PipelineRequest, RouteDecision
 
 CHARACTER_PATTERNS: list[tuple[str, str]] = [
     (r"\b(chibi|anime|cartoon|cute|polymer clay)\b", "matched character style keyword"),
-    (r"\b(character|person|doctor|engineer|teacher|graduation|graduate)\b", "matched character role keyword"),
+    (
+        r"\b(character|person|doctor|engineer|teacher|graduation|graduate)\b",
+        "matched character role keyword",
+    ),
     (r"\b(miniature|figurine|mug topper|figure)\b", "matched figurine keyword"),
 ]
 
@@ -24,6 +27,24 @@ CAD_PATTERNS: list[tuple[str, str]] = [
 
 def classify_request(request: PipelineRequest) -> RouteDecision:
     text = f"{request.prompt} {request.additional_instructions}".lower()
+
+    if request.requested_engine == "cadquery":
+        return RouteDecision(
+            pipeline="parametric_cad",
+            confidence=1.0,
+            reason="manual engine override: cadquery",
+            selected_engine="cadquery",
+            selected_skill=request.selected_skill or "cadquery/generate_stl.md",
+        )
+
+    if request.requested_engine == "blender":
+        return RouteDecision(
+            pipeline="organic_character",
+            confidence=1.0,
+            reason="manual engine override: blender",
+            selected_engine="blender",
+            selected_skill=request.selected_skill or "blender/generate_stl.md",
+        )
 
     character_hits = _matches(text, CHARACTER_PATTERNS)
     cad_hits = _matches(text, CAD_PATTERNS)
