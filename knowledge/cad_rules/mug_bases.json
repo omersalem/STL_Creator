@@ -1,0 +1,31 @@
+{
+  "id": "cad_mug_base",
+  "name": "Mug Base",
+  "category": "cad_rules",
+  "tags": ["mug_base", "cad", "engineering"],
+  "description": "Rules for printable mug bases and topper bases.",
+  "rules": [
+    "Use a stable footprint.",
+    "Provide adequate mug contact surface.",
+    "Round exposed edges."
+  ],
+  "default_assumptions": [
+    "Use a circular base when no shape is specified.",
+    "Use PLA/FDM-safe thickness."
+  ],
+  "cad_features": [
+    "stable_footprint",
+    "contact_surface",
+    "rounded_edges"
+  ],
+  "printability_hazards": [
+    "Small contact surfaces may wobble.",
+    "Thin bases may warp."
+  ],
+  "validation_notes": [
+    "Check footprint stability and adequate contact surfaces."
+  ],
+  "examples": [
+    "Round mug topper base with stable footprint and rounded edge."
+  ]
+}

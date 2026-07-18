@@ -9,6 +9,22 @@
     "Default viewing angle is 65 degrees when unspecified.",
     "Use fillets on load-bearing corners."
   ],
+  "default_assumptions": [
+    "Use a 65 degree viewing angle when unspecified.",
+    "Use a broad base and front lip sized for typical phones."
+  ],
+  "cad_features": [
+    "rear_support",
+    "front_lip",
+    "fillets"
+  ],
+  "printability_hazards": [
+    "A narrow base may tip under phone weight.",
+    "A low front lip may not retain the phone."
+  ],
+  "validation_notes": [
+    "Check tipping stability, front lip height, back angle, and support-free geometry."
+  ],
   "examples": [
     "120 mm tall PLA phone stand with a 65 degree viewing angle."
   ]

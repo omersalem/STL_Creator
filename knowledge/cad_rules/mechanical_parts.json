@@ -1,0 +1,31 @@
+{
+  "id": "cad_mechanical_part",
+  "name": "Mechanical Part",
+  "category": "cad_rules",
+  "tags": ["mechanical_part", "cad", "engineering"],
+  "description": "Rules for generic mechanical and parametric parts.",
+  "rules": [
+    "Use conservative dimensions when prompt details are missing.",
+    "Apply fillets and chamfers to reduce stress risers.",
+    "Avoid zero-thickness features."
+  ],
+  "default_assumptions": [
+    "Use a simple solid body when no part family is specified.",
+    "Use PLA/FDM manufacturing defaults."
+  ],
+  "cad_features": [
+    "solid_body",
+    "fillets",
+    "chamfers"
+  ],
+  "printability_hazards": [
+    "Ambiguous geometry can create non-manifold solids.",
+    "Zero-thickness features will fail validation."
+  ],
+  "validation_notes": [
+    "Check watertightness, wall thickness, feature size, and zero-thickness geometry."
+  ],
+  "examples": [
+    "Generic bracket-like mechanical part with filleted edges."
+  ]
+}

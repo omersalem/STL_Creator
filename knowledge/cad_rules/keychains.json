@@ -9,6 +9,22 @@
     "Keep raised text thick and readable.",
     "Use chamfered or filleted outer edges."
   ],
+  "default_assumptions": [
+    "Use a 5 mm ring hole when no hole size is specified.",
+    "Use raised text on a flat base unless engraving is requested."
+  ],
+  "cad_features": [
+    "reinforced_ring_hole",
+    "raised_text",
+    "rounded_edges"
+  ],
+  "printability_hazards": [
+    "Unreinforced ring holes may snap.",
+    "Thin text strokes may be unreadable after printing."
+  ],
+  "validation_notes": [
+    "Check ring clearance, text stroke width, and merged solids."
+  ],
   "examples": [
     "Name keychain with reinforced 5 mm ring hole."
   ]

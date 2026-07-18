@@ -1,0 +1,31 @@
+{
+  "id": "cad_medal",
+  "name": "Medal",
+  "category": "cad_rules",
+  "tags": ["medal", "cad", "engineering"],
+  "description": "Rules for printable medals with relief and hanging loops.",
+  "rules": [
+    "Include a strong hanger loop.",
+    "Use a rim to protect raised details.",
+    "Keep relief geometry printable."
+  ],
+  "default_assumptions": [
+    "Use a circular medal body when no outline is specified.",
+    "Use a top hanger loop sized for ribbon clearance."
+  ],
+  "cad_features": [
+    "rim",
+    "relief_face",
+    "hanger_loop"
+  ],
+  "printability_hazards": [
+    "Weak hanger loops may snap.",
+    "Fine relief may not resolve after slicing."
+  ],
+  "validation_notes": [
+    "Check hanger loop strength, relief clarity, and rim thickness."
+  ],
+  "examples": [
+    "Winner medal with raised star and reinforced hanger loop."
+  ]
+}

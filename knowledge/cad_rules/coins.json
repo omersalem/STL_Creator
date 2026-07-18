@@ -1,0 +1,31 @@
+{
+  "id": "cad_coin",
+  "name": "Coin",
+  "category": "cad_rules",
+  "tags": ["coin", "cad", "engineering"],
+  "description": "Rules for printable challenge coins and tokens.",
+  "rules": [
+    "Use a reinforced rim.",
+    "Keep relief details shallow enough to print cleanly.",
+    "Round the outer edge."
+  ],
+  "default_assumptions": [
+    "Use a circular coin profile when no shape is specified.",
+    "Use low raised relief for FDM printability."
+  ],
+  "cad_features": [
+    "rim",
+    "relief_face",
+    "rounded_edge"
+  ],
+  "printability_hazards": [
+    "Fine relief may blur on FDM printers.",
+    "A thin rim may chip during handling."
+  ],
+  "validation_notes": [
+    "Check relief depth, rim thickness, and minimum detail size."
+  ],
+  "examples": [
+    "Challenge coin with raised rim and simple embossed emblem."
+  ]
+}

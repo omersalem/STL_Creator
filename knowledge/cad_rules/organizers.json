@@ -1,0 +1,31 @@
+{
+  "id": "cad_organizer",
+  "name": "Organizer",
+  "category": "cad_rules",
+  "tags": ["organizer", "cad", "engineering"],
+  "description": "Rules for desk organizers, trays, and compartmented storage.",
+  "rules": [
+    "Use a stable base tray.",
+    "Keep compartment walls thick enough for FDM printing.",
+    "Fillet exposed edges for handling."
+  ],
+  "default_assumptions": [
+    "Use three compartments when no count is specified.",
+    "Use conservative compartment wall thickness."
+  ],
+  "cad_features": [
+    "base_tray",
+    "compartments",
+    "rounded_edges"
+  ],
+  "printability_hazards": [
+    "Thin compartment walls may warp or snap.",
+    "Tall unsupported dividers may wobble."
+  ],
+  "validation_notes": [
+    "Check compartment wall thickness, base flatness, and edge fillets."
+  ],
+  "examples": [
+    "Desk organizer with three compartments and rounded top edges."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "id": "cad_holder",
+  "name": "Holder",
+  "category": "cad_rules",
+  "tags": ["holder", "cad", "engineering"],
+  "description": "Rules for generic printable holders.",
+  "rules": [
+    "Provide object fit clearance.",
+    "Use a stable base.",
+    "Keep retaining walls thick enough for FDM printing."
+  ],
+  "default_assumptions": [
+    "Use generic fit clearance when object dimensions are omitted.",
+    "Use a broad stable base."
+  ],
+  "cad_features": [
+    "retaining_walls",
+    "stable_base",
+    "access_clearance"
+  ],
+  "printability_hazards": [
+    "Retaining walls may snap if too thin.",
+    "Insufficient clearance can make the holder unusable."
+  ],
+  "validation_notes": [
+    "Check object fit clearance, wall thickness, base stability, and retained item access."
+  ],
+  "examples": [
+    "Pencil holder with stable base and rounded edges."
+  ]
+}

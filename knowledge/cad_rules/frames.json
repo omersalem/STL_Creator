@@ -1,0 +1,31 @@
+{
+  "id": "cad_frame",
+  "name": "Frame",
+  "category": "cad_rules",
+  "tags": ["frame", "cad", "engineering"],
+  "description": "Rules for printable frames and photo frames.",
+  "rules": [
+    "Keep the inner opening dimensionally clear.",
+    "Use continuous frame walls.",
+    "Fillet frame corners for strength."
+  ],
+  "default_assumptions": [
+    "Use a rectangular frame when no shape is specified.",
+    "Use a flat back and continuous perimeter."
+  ],
+  "cad_features": [
+    "outer_frame",
+    "inner_opening",
+    "corner_fillets"
+  ],
+  "printability_hazards": [
+    "Thin corners may crack.",
+    "Disconnected frame walls create weak geometry."
+  ],
+  "validation_notes": [
+    "Check corner strength, opening dimensions, and wall continuity."
+  ],
+  "examples": [
+    "Photo frame with filleted corners and a clear inner opening."
+  ]
+}
