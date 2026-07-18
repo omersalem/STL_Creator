@@ -74,10 +74,17 @@ class EnhancedPrompt(BaseModel):
 
 class EngineeringSpec(BaseModel):
     object_type: str
+    object_subtype: str = "mechanical_part"
     material: str = "PLA"
     printer_process: str = "FDM"
+    units: str = "mm"
     dimensions_mm: dict[str, float | str] = Field(default_factory=dict)
     functional_requirements: list[str] = Field(default_factory=list)
+    constraints: list[str] = Field(default_factory=list)
+    manufacturing_notes: list[str] = Field(default_factory=list)
+    cad_features: list[str] = Field(default_factory=list)
+    risk_flags: list[str] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
     wall_thickness_mm: float = 2.4
     minimum_feature_size_mm: float = 0.6
     fillet_mm: float = 2.0
@@ -94,6 +101,8 @@ class PipelinePlan(BaseModel):
     requested_engine: EngineType
     selected_engine: Literal["cadquery", "blender"]
     selected_skill: str
+    selected_subtype: str | None = None
+    supporting_skills: list[str] = Field(default_factory=list)
     intermediate_artifacts: list[IntermediateArtifact]
     knowledge_references: list[str]
     quality_loop: QualityLoop
