@@ -1,0 +1,1 @@
+"""Organic character pipeline plugin."""
