@@ -60,7 +60,7 @@ def analyze_cad_intent(prompt: str, additional: str = "") -> CadIntent:
         text_value=text_value,
         material=_extract_material(lowered),
         printer_process=_extract_printer_process(lowered),
-        support_free="support free" in lowered or "support-free" in lowered,
+        support_free="requires support" not in lowered and "not support free" not in lowered,
         matched_terms=matched_terms,
         assumptions=_assumptions(subtype, dimensions, confidence),
     )
@@ -102,6 +102,13 @@ def _extract_dimensions(text: str) -> dict[str, float | str]:
 
 def _extract_text_value(text: str) -> str | None:
     match = re.search(r"\b(?:says|saying)\s+([A-Za-z0-9 _-]{1,40})", text)
+    if match:
+        return match.group(1).strip()
+    match = re.search(
+        r"\bfor\s+([A-Za-z0-9_-]{1,40})"
+        r"(?=\s+(?:length|height|width|radius|diameter|depth)|$)",
+        text,
+    )
     if match:
         return match.group(1).strip()
     match = re.search(r"\b(?:text|name)\s*[:=]?\s+([A-Za-z0-9 _-]{1,40})", text)

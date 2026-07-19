@@ -38,6 +38,7 @@ def test_generic_holder_and_fallback_confidence() -> None:
     assert holder.confidence == "generic"
     assert fallback.object_subtype == "mechanical_part"
     assert fallback.confidence == "fallback"
+    assert fallback.support_free is True
     assert fallback.assumptions
 
 
@@ -48,7 +49,7 @@ def test_extracts_dimensions_and_text_values() -> None:
     )
     text_intent = analyze_cad_intent("name plate that says Maya")
     box_intent = analyze_cad_intent("box width 80 mm depth 40 mm height 30 mm")
-    keychain_intent = analyze_cad_intent("keychain length 70 mm radius 3 mm")
+    keychain_intent = analyze_cad_intent("keychain for Omar length 70 mm radius 3 mm")
     cutter_intent = analyze_cad_intent("cookie cutter wall thickness 1.2 mm")
 
     assert intent.dimensions_mm["height"] == 120.0
@@ -61,6 +62,7 @@ def test_extracts_dimensions_and_text_values() -> None:
     assert box_intent.dimensions_mm["width"] == 80.0
     assert box_intent.dimensions_mm["depth"] == 40.0
     assert box_intent.dimensions_mm["height"] == 30.0
+    assert keychain_intent.text_value == "Omar"
     assert keychain_intent.dimensions_mm["length"] == 70.0
     assert keychain_intent.dimensions_mm["radius"] == 3.0
     assert cutter_intent.dimensions_mm["wall_thickness"] == 1.2

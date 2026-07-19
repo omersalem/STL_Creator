@@ -32,6 +32,21 @@ def test_routes_cad_prompt_to_parametric_cad() -> None:
     assert "phone stand" in decision.reason
 
 
+def test_routes_supported_cad_subtypes_to_parametric_cad() -> None:
+    prompts = [
+        "display stand for a small figure",
+        "mug base topper",
+        "parametric text saying hello",
+        "challenge coin with raised rim",
+    ]
+
+    for prompt in prompts:
+        decision = classify_request(
+            PipelineRequest(prompt=prompt, requested_engine="auto", quality="balanced")
+        )
+        assert decision.pipeline == "parametric_cad"
+
+
 def test_manual_cadquery_engine_overrides_classifier() -> None:
     request = PipelineRequest(
         prompt="A chibi engineer holding a wrench",
