@@ -2,7 +2,11 @@
   "id": "character_graduation",
   "name": "Graduation Character",
   "category": "characters",
-  "tags": ["graduation", "graduate", "character"],
+  "tags": [
+    "graduation",
+    "graduate",
+    "character"
+  ],
   "description": "Graduation figure cues for caps, gowns, and diploma accessories.",
   "rules": [
     "Use a simplified graduation cap with a thick tassel.",
@@ -11,5 +15,20 @@
   ],
   "examples": [
     "Graduation figure with cap, gown, and diploma."
+  ],
+  "default_assumptions": [
+    "Use simplified printable proportions when dimensions are not specified."
+  ],
+  "prompt_features": [
+    "Apply this pack as structured prompt context for role, style, pose, face, hair, clothes, or printability cues."
+  ],
+  "printability_hazards": [
+    "Avoid thin unsupported details, floating parts, open holes, and fragile features below minimum printable size."
+  ],
+  "blender_cleanup_notes": [
+    "Merge related meshes, repair intersections, close holes, remesh when needed, and preserve the readable silhouette."
+  ],
+  "validation_notes": [
+    "Validate watertight mesh, manifold topology, minimum wall thickness, minimum feature size, and stable base contact."
   ]
 }

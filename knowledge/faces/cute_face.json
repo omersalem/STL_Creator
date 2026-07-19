@@ -2,7 +2,11 @@
   "id": "face_cute",
   "name": "Cute Face",
   "category": "faces",
-  "tags": ["cute", "character", "face"],
+  "tags": [
+    "cute",
+    "character",
+    "face"
+  ],
   "description": "Simple expressive face language for small printable characters.",
   "rules": [
     "Use large simplified eyes and a small friendly mouth.",
@@ -11,5 +15,20 @@
   ],
   "examples": [
     "Round cheeks, simple smile, and large eyes."
+  ],
+  "default_assumptions": [
+    "Use simplified printable proportions when dimensions are not specified."
+  ],
+  "prompt_features": [
+    "Apply this pack as structured prompt context for role, style, pose, face, hair, clothes, or printability cues."
+  ],
+  "printability_hazards": [
+    "Avoid thin unsupported details, floating parts, open holes, and fragile features below minimum printable size."
+  ],
+  "blender_cleanup_notes": [
+    "Merge related meshes, repair intersections, close holes, remesh when needed, and preserve the readable silhouette."
+  ],
+  "validation_notes": [
+    "Validate watertight mesh, manifold topology, minimum wall thickness, minimum feature size, and stable base contact."
   ]
 }

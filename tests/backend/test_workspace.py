@@ -364,3 +364,35 @@ def test_cad_job_workspace_uses_subtype_specific_skill(tmp_jobs_root: Path) -> N
     assert "cadquery/generate_name_plate.md" in job.workspace_md
     assert "Read `artifacts/engineering_spec.json` first" in cadquery_prompt
 
+
+def test_character_job_workspace_uses_prompt_intelligence_artifacts(
+    tmp_jobs_root: Path,
+) -> None:
+    with patch("backend.app.services.workspace.DEFAULT_JOBS_ROOT", tmp_jobs_root):
+        mgr = WorkspaceManager()
+        job = mgr.create_job(
+            _make_payload(
+                prompt="Cute chibi doctor graduation mug topper",
+                additional_instructions="polymer clay style, stable base",
+                engine_mode="auto",
+            )
+        )
+
+    job_dir = Path(job.job_folder)
+    enhanced = json.loads(
+        (job_dir / "artifacts" / "enhanced_prompt.json").read_text(encoding="utf-8")
+    )
+    hunyuan_prompt = (
+        job_dir / "artifacts" / "hunyuan_prompt.md"
+    ).read_text(encoding="utf-8")
+
+    assert job.selected_skill == "blender/generate_character.md"
+    assert job.pipeline_plan is not None
+    assert job.pipeline_plan["selected_subtype"] == "doctor"
+    assert "blender/character_builder.md" in job.pipeline_plan["supporting_skills"]
+    assert enhanced["role"] == "doctor"
+    assert "chibi" in enhanced["styles"]
+    assert (job_dir / "artifacts" / "blender_cleanup_plan.md").exists()
+    assert (job_dir / "artifacts" / "printability_checklist.md").exists()
+    assert "Do not use `prompt.md` as the generation prompt." in hunyuan_prompt
+
