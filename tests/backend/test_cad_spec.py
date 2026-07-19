@@ -1,7 +1,6 @@
-from src.shared.models import EngineeringSpec
-
 from src.agents.cad.intent import analyze_cad_intent
 from src.agents.cad.spec import build_engineering_spec
+from src.shared.models import EngineeringSpec
 
 
 def test_engineering_spec_supports_cad_mvp_fields() -> None:

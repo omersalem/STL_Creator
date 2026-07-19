@@ -10,7 +10,6 @@ from src.agents.cad.composer import (
 from src.agents.cad.intent import CadIntent, analyze_cad_intent
 from src.agents.cad.skills import select_cad_skills
 from src.agents.cad.spec import build_engineering_spec
-
 from src.shared.defaults import default_quality_loop, default_validation_policy
 from src.shared.knowledge import KnowledgeEngine, KnowledgePack
 from src.shared.models import (
@@ -112,9 +111,13 @@ def _match_cad_knowledge(
 
     for pack in knowledge.all_packs():
         tags = {tag.lower() for tag in pack.tags}
-        if pack.category == "cad_rules" and intent.object_subtype in tags:
-            packs.append(pack)
-        elif pack.category in shared_categories and tags.intersection(shared_tags):
+        if (
+            (pack.category == "cad_rules" and intent.object_subtype in tags)
+            or (
+                pack.category in shared_categories
+                and bool(tags.intersection(shared_tags))
+            )
+        ):
             packs.append(pack)
 
     return packs
