@@ -2,7 +2,13 @@
   "id": "clothes_professional",
   "name": "Professional Outfits",
   "category": "clothes",
-  "tags": ["doctor", "engineer", "teacher", "graduation", "clothes"],
+  "tags": [
+    "doctor",
+    "engineer",
+    "teacher",
+    "graduation",
+    "clothes"
+  ],
   "description": "Readable professional outfit cues for stylized printable characters.",
   "rules": [
     "Prefer simple large clothing shapes over tiny seams.",
@@ -11,5 +17,20 @@
   ],
   "examples": [
     "Lab coat, safety vest, gown, or cardigan as simplified solid forms."
+  ],
+  "default_assumptions": [
+    "Use simplified printable proportions when dimensions are not specified."
+  ],
+  "prompt_features": [
+    "Apply this pack as structured prompt context for role, style, pose, face, hair, clothes, or printability cues."
+  ],
+  "printability_hazards": [
+    "Avoid thin unsupported details, floating parts, open holes, and fragile features below minimum printable size."
+  ],
+  "blender_cleanup_notes": [
+    "Merge related meshes, repair intersections, close holes, remesh when needed, and preserve the readable silhouette."
+  ],
+  "validation_notes": [
+    "Validate watertight mesh, manifold topology, minimum wall thickness, minimum feature size, and stable base contact."
   ]
 }

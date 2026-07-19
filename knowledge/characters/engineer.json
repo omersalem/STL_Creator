@@ -2,7 +2,11 @@
   "id": "character_engineer",
   "name": "Engineer Character",
   "category": "characters",
-  "tags": ["engineer", "character", "professional"],
+  "tags": [
+    "engineer",
+    "character",
+    "professional"
+  ],
   "description": "Engineer character cues for printable figures.",
   "rules": [
     "Use a hard hat, vest, or simple tool as readable role markers.",
@@ -11,5 +15,20 @@
   ],
   "examples": [
     "Chibi engineer holding a thick wrench on a stable base."
+  ],
+  "default_assumptions": [
+    "Use simplified printable proportions when dimensions are not specified."
+  ],
+  "prompt_features": [
+    "Apply this pack as structured prompt context for role, style, pose, face, hair, clothes, or printability cues."
+  ],
+  "printability_hazards": [
+    "Avoid thin unsupported details, floating parts, open holes, and fragile features below minimum printable size."
+  ],
+  "blender_cleanup_notes": [
+    "Merge related meshes, repair intersections, close holes, remesh when needed, and preserve the readable silhouette."
+  ],
+  "validation_notes": [
+    "Validate watertight mesh, manifold topology, minimum wall thickness, minimum feature size, and stable base contact."
   ]
 }

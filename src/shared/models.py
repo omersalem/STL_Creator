@@ -66,8 +66,20 @@ class IntermediateArtifact(BaseModel):
 class EnhancedPrompt(BaseModel):
     intent_summary: str
     rewritten_prompt: str
+    hunyuan_prompt: str = ""
+    role: str = "character"
+    role_modifiers: list[str] = Field(default_factory=list)
+    styles: list[str] = Field(default_factory=list)
+    use_case: str = "figurine"
+    pose: str = "stable standing pose on integrated round base"
+    face_profile: str = "large friendly eyes and simple smile"
+    hair_profile: str = "chunky merged printable hair masses"
+    clothing_profile: str = "simplified printable outfit"
+    accessories: list[str] = Field(default_factory=list)
     applied_styles: list[str] = Field(default_factory=list)
     applied_libraries: list[str] = Field(default_factory=list)
+    selected_blender_skills: list[str] = Field(default_factory=list)
+    assumptions: list[str] = Field(default_factory=list)
     printability_constraints: list[str] = Field(default_factory=list)
     negative_constraints: list[str] = Field(default_factory=list)
 

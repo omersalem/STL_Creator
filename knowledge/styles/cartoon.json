@@ -2,7 +2,11 @@
   "id": "style_cartoon",
   "name": "Cartoon Style",
   "category": "styles",
-  "tags": ["cartoon", "character", "style"],
+  "tags": [
+    "cartoon",
+    "character",
+    "style"
+  ],
   "description": "Cartoon styling for robust printable figures.",
   "rules": [
     "Use exaggerated but sturdy proportions.",
@@ -11,5 +15,20 @@
   ],
   "examples": [
     "Cartoon teacher with oversized book and simple face."
+  ],
+  "default_assumptions": [
+    "Use simplified printable proportions when dimensions are not specified."
+  ],
+  "prompt_features": [
+    "Apply this pack as structured prompt context for role, style, pose, face, hair, clothes, or printability cues."
+  ],
+  "printability_hazards": [
+    "Avoid thin unsupported details, floating parts, open holes, and fragile features below minimum printable size."
+  ],
+  "blender_cleanup_notes": [
+    "Merge related meshes, repair intersections, close holes, remesh when needed, and preserve the readable silhouette."
+  ],
+  "validation_notes": [
+    "Validate watertight mesh, manifold topology, minimum wall thickness, minimum feature size, and stable base contact."
   ]
 }
