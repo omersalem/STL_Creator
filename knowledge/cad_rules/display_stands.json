@@ -1,0 +1,31 @@
+{
+  "id": "cad_display_stand",
+  "name": "Display Stand",
+  "category": "cad_rules",
+  "tags": ["display_stand", "cad", "engineering"],
+  "description": "Rules for display stands for figures and small objects.",
+  "rules": [
+    "Use a stable base sized for the displayed object.",
+    "Provide a clear display surface or support column.",
+    "Fillet load-bearing edges."
+  ],
+  "default_assumptions": [
+    "Use a flat display surface when no cradle is specified.",
+    "Use a low center of gravity."
+  ],
+  "cad_features": [
+    "stable_base",
+    "support_column",
+    "display_surface"
+  ],
+  "printability_hazards": [
+    "Tall narrow supports may tip.",
+    "Thin columns may flex or snap."
+  ],
+  "validation_notes": [
+    "Check base stability, contact area, and support column thickness."
+  ],
+  "examples": [
+    "Small figure display stand with stable base and rounded support."
+  ]
+}

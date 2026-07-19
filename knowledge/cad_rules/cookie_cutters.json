@@ -9,6 +9,22 @@
     "Keep cutting walls continuous and watertight.",
     "Avoid fragile isolated islands unless bridged."
   ],
+  "default_assumptions": [
+    "Use a 1.2 mm cutting wall when no wall thickness is specified.",
+    "Add a thicker handle rim above the cutting edge."
+  ],
+  "cad_features": [
+    "continuous_cutting_wall",
+    "handle_rim",
+    "bridged_islands"
+  ],
+  "printability_hazards": [
+    "Disconnected islands create loose cutter fragments.",
+    "Overly thin cutting walls can break during use."
+  ],
+  "validation_notes": [
+    "Check continuous wall paths, watertightness, and rim strength."
+  ],
   "examples": [
     "Heart cookie cutter with continuous cutting wall and rounded handle rim."
   ]

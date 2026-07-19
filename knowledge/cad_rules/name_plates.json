@@ -1,0 +1,31 @@
+{
+  "id": "cad_name_plate",
+  "name": "Name Plate",
+  "category": "cad_rules",
+  "tags": ["name_plate", "cad", "engineering"],
+  "description": "Rules for printable name plates and desk plates.",
+  "rules": [
+    "Use readable raised or engraved text.",
+    "Merge text solids with the base plate.",
+    "Chamfer or fillet exposed edges."
+  ],
+  "default_assumptions": [
+    "Use raised text when engraving is not requested.",
+    "Use a flat rectangular base plate."
+  ],
+  "cad_features": [
+    "base_plate",
+    "raised_or_engraved_text",
+    "chamfered_edges"
+  ],
+  "printability_hazards": [
+    "Thin text strokes may disappear during slicing.",
+    "Unmerged letters can become loose parts."
+  ],
+  "validation_notes": [
+    "Check text stroke width, extrusion depth, and merged lettering."
+  ],
+  "examples": [
+    "Desk name plate with raised text and chamfered edges."
+  ]
+}

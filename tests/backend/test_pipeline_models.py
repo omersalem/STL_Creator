@@ -62,3 +62,33 @@ def test_pipeline_plan_serializes_artifact_metadata() -> None:
     assert payload["pipeline"] == "parametric_cad"
     assert payload["intermediate_artifacts"][0]["path"] == "artifacts/engineering_spec.json"
     assert "content" not in payload["intermediate_artifacts"][0]
+
+
+def test_pipeline_plan_metadata_includes_cad_subtype_and_supporting_skills() -> None:
+    artifact = IntermediateArtifact(
+        path="artifacts/engineering_spec.json",
+        kind="engineering_spec",
+        format="json",
+        role="execution_source",
+        content='{"object_subtype": "phone_stand"}',
+    )
+    plan = PipelinePlan(
+        pipeline="parametric_cad",
+        route_confidence=0.95,
+        route_reason="matched CAD object keyword: phone stand",
+        requested_engine="auto",
+        selected_engine="cadquery",
+        selected_skill="cadquery/generate_phone_stand.md",
+        selected_subtype="phone_stand",
+        supporting_skills=["cadquery/fillet_optimizer.md"],
+        intermediate_artifacts=[artifact],
+        knowledge_references=["cad_phone_stand"],
+        quality_loop=default_quality_loop(),
+        validation_policy=default_validation_policy(),
+        warnings=[],
+    )
+
+    payload = plan.to_job_metadata()
+
+    assert payload["selected_subtype"] == "phone_stand"
+    assert payload["supporting_skills"] == ["cadquery/fillet_optimizer.md"]

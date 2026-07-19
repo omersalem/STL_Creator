@@ -19,8 +19,14 @@ CHARACTER_PATTERNS: list[tuple[str, str]] = [
 ]
 
 CAD_PATTERNS: list[tuple[str, str]] = [
-    (r"\b(phone stand|box|case|organizer|organiser|keychain)\b", "matched CAD object keyword"),
-    (r"\b(cookie cutter|name plate|medal|frame|holder)\b", "matched CAD product keyword"),
+    (
+        r"\b(phone stand|box|case|organizer|organiser|keychain|display stand)\b",
+        "matched CAD object keyword",
+    ),
+    (
+        r"\b(cookie cutter|name plate|medal|coin|frame|holder|mug base|parametric text)\b",
+        "matched CAD product keyword",
+    ),
     (r"\b(mechanical|bracket|mount|fixture|parametric)\b", "matched mechanical keyword"),
 ]
 
@@ -49,7 +55,7 @@ def classify_request(request: PipelineRequest) -> RouteDecision:
     character_hits = _matches(text, CHARACTER_PATTERNS)
     cad_hits = _matches(text, CAD_PATTERNS)
 
-    if character_hits and len(character_hits) >= len(cad_hits):
+    if character_hits and len(character_hits) > len(cad_hits):
         return RouteDecision(
             pipeline="organic_character",
             confidence=_confidence(character_hits, cad_hits),

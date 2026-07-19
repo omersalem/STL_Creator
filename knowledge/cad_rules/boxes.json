@@ -9,6 +9,22 @@
     "Add corner fillets for printability.",
     "Avoid zero-thickness cuts and self-intersections."
   ],
+  "default_assumptions": [
+    "Use a simple rectangular shell when no shape is specified.",
+    "Use conservative printable dimensions when not specified."
+  ],
+  "cad_features": [
+    "outer_shell",
+    "uniform_walls",
+    "corner_fillets"
+  ],
+  "printability_hazards": [
+    "Thin walls may fail on FDM printers.",
+    "Sharp internal corners may concentrate stress."
+  ],
+  "validation_notes": [
+    "Check watertightness, wall thickness, and corner continuity."
+  ],
   "examples": [
     "Rectangular storage box with filleted outer corners."
   ]

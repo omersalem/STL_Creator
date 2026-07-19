@@ -333,3 +333,34 @@ def test_workspace_md_forbids_raw_prompt_execution(tmp_jobs_root: Path) -> None:
     assert "Do not generate from `prompt.md` directly." in job.workspace_md
     assert "artifacts/engineering_spec.json" in job.workspace_md
 
+
+def test_cad_job_workspace_uses_subtype_specific_skill(tmp_jobs_root: Path) -> None:
+    with patch("backend.app.services.workspace.DEFAULT_JOBS_ROOT", tmp_jobs_root):
+        mgr = WorkspaceManager()
+        job = mgr.create_job(
+            _make_payload(
+                prompt="Name plate that says Maya, 120 mm wide",
+                engine_mode="auto",
+            )
+        )
+
+    job_dir = Path(job.job_folder)
+    spec = json.loads(
+        (job_dir / "artifacts" / "engineering_spec.json").read_text(encoding="utf-8")
+    )
+    cadquery_prompt = (
+        job_dir / "artifacts" / "cadquery_prompt.md"
+    ).read_text(encoding="utf-8")
+
+    assert job.selected_skill == "cadquery/generate_name_plate.md"
+    assert job.pipeline_plan is not None
+    assert job.pipeline_plan["selected_subtype"] == "name_plate"
+    assert isinstance(job.pipeline_plan["supporting_skills"], list)
+    assert spec["object_subtype"] == "name_plate"
+    assert any(
+        "name_plate" in reference
+        for reference in job.pipeline_plan["knowledge_references"]
+    )
+    assert "cadquery/generate_name_plate.md" in job.workspace_md
+    assert "Read `artifacts/engineering_spec.json` first" in cadquery_prompt
+

@@ -1,0 +1,31 @@
+{
+  "id": "cad_parametric_text",
+  "name": "Parametric Text",
+  "category": "cad_rules",
+  "tags": ["parametric_text", "cad", "engineering"],
+  "description": "Rules for printable text solids and text on bases.",
+  "rules": [
+    "Use readable stroke widths.",
+    "Merge letters with each other or with a base plate.",
+    "Avoid unsupported floating text islands."
+  ],
+  "default_assumptions": [
+    "Use a base plate when standalone letters would be disconnected.",
+    "Use raised text unless engraving is requested."
+  ],
+  "cad_features": [
+    "text_solid",
+    "base_plate",
+    "merged_letters"
+  ],
+  "printability_hazards": [
+    "Thin strokes may fail on FDM printers.",
+    "Unmerged letters can export as loose parts."
+  ],
+  "validation_notes": [
+    "Check merged letters, readable stroke width, and base connection."
+  ],
+  "examples": [
+    "Parametric text on a base plate with merged letters."
+  ]
+}
