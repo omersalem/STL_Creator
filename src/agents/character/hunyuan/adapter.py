@@ -7,8 +7,9 @@ import json
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Protocol
+from typing import Protocol, cast
 from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
 from urllib.request import Request, urlopen
 
 from src.agents.character.hunyuan.artifacts import HunyuanRequest, HunyuanRunResult
@@ -26,8 +27,13 @@ BINARY_CONTENT_TYPES = {
 }
 
 
+class HeaderMap(Protocol):
+    def get(self, name: str, default: str = "") -> str:
+        """Return a header value."""
+
+
 class ResponseLike(Protocol):
-    headers: object
+    headers: HeaderMap
 
     def __enter__(self) -> ResponseLike:
         """Enter response context."""
@@ -59,6 +65,7 @@ class DryRunHunyuanAdapter:
         config: HunyuanConfig,
         reference_image: Path | None = None,
     ) -> tuple[HunyuanRunResult, bytes | None]:
+        _ = (config, reference_image)
         return (
             HunyuanRunResult(
                 mode="dry_run",
@@ -71,8 +78,8 @@ class DryRunHunyuanAdapter:
 
 
 class ApiServerHunyuanAdapter:
-    def __init__(self, urlopen_func: UrlOpenFunc = urlopen) -> None:
-        self._urlopen = urlopen_func
+    def __init__(self, urlopen_func: UrlOpenFunc | None = None) -> None:
+        self._urlopen = urlopen_func or cast(UrlOpenFunc, urlopen)
 
     def generate(
         self,
@@ -82,8 +89,8 @@ class ApiServerHunyuanAdapter:
     ) -> tuple[HunyuanRunResult, bytes | None]:
         started = time.monotonic()
         body = _request_body(request, config, reference_image)
-        http_request = Request(
-            url=f"{config.api_url.rstrip('/')}/generate",
+        http_request = Request(  # noqa: S310
+            url=_api_endpoint(config),
             data=json.dumps(body).encode("utf-8"),
             headers={"Content-Type": "application/json"},
             method="POST",
@@ -151,8 +158,13 @@ def _decode_response_payload(payload: bytes, content_type: str) -> bytes:
     )
 
 
-def _content_type(headers: object) -> str:
-    if hasattr(headers, "get"):
-        value = headers.get("Content-Type", "")  # type: ignore[attr-defined]
-        return str(value).split(";")[0]
-    return ""
+def _api_endpoint(config: HunyuanConfig) -> str:
+    endpoint = f"{config.api_url.rstrip('/')}/generate"
+    parsed = urlparse(endpoint)
+    if parsed.scheme not in {"http", "https"}:
+        raise HunyuanServerError("Hunyuan server URL must use http or https.")
+    return endpoint
+
+
+def _content_type(headers: HeaderMap) -> str:
+    return headers.get("Content-Type", "").split(";")[0]

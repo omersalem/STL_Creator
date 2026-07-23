@@ -62,10 +62,7 @@ def build_hunyuan_request(job_dir: Path, config: HunyuanConfig) -> HunyuanReques
 
 def write_json_artifact(path: Path, payload: BaseModel | dict[str, object]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    if isinstance(payload, BaseModel):
-        content = payload.model_dump()
-    else:
-        content = payload
+    content = payload.model_dump() if isinstance(payload, BaseModel) else payload
     path.write_text(
         json.dumps(content, indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",

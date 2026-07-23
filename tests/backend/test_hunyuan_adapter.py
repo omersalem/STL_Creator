@@ -119,7 +119,7 @@ def test_api_adapter_accepts_json_model_base64() -> None:
 def test_api_adapter_rejects_json_local_path_only() -> None:
     adapter = ApiServerHunyuanAdapter(
         urlopen_func=lambda req, timeout: FakeResponse(
-            json.dumps({"path": "/tmp/model.glb"}).encode("utf-8"),
+            json.dumps({"path": "server/model.glb"}).encode("utf-8"),
             "application/json",
         )
     )
