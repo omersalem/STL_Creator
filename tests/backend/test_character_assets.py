@@ -56,3 +56,16 @@ def test_required_character_knowledge_tags_exist() -> None:
         "clothes",
     }:
         assert tag in tags
+
+
+def test_hunyuan_adapter_manifest_exists() -> None:
+    manifest = BASE_DIR / "src" / "agents" / "character" / "hunyuan" / "manifest.json"
+    assert manifest.exists()
+
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    assert data["id"] == "character_hunyuan_adapter"
+    assert data["pipeline"] == "organic_character"
+    assert data["raw_prompt_allowed"] is False
+    assert data["entrypoint"] == (
+        "src.agents.character.hunyuan.runner:run_hunyuan_for_job"
+    )

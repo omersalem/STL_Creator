@@ -1,8 +1,11 @@
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
+from backend.app.schemas.jobs import JobCreate
+from backend.app.services.workspace import WorkspaceManager
 from src.agents.character.hunyuan.artifacts import HunyuanRequest, HunyuanRunResult
 from src.agents.character.hunyuan.config import HunyuanConfig
 from src.agents.character.hunyuan.errors import HunyuanServerError, UnsupportedPipelineError
@@ -115,6 +118,27 @@ def test_runner_records_failures_and_marks_job_failed(tmp_path: Path) -> None:
     assert "server unavailable" in error_data["message"]
     assert _read_json(job_dir / "status.json") == {"status": "failed"}
     assert job_data["status"] == "failed"
+
+
+def test_run_hunyuan_does_not_change_workspace_creation_contract(
+    tmp_path: Path,
+) -> None:
+    jobs_root = tmp_path / "jobs"
+    jobs_root.mkdir()
+    with patch("backend.app.services.workspace.DEFAULT_JOBS_ROOT", jobs_root):
+        job = WorkspaceManager().create_job(
+            JobCreate(
+                prompt="Cute chibi doctor graduation mug topper",
+                engine_mode="auto",
+            )
+        )
+
+    job_dir = Path(job.job_folder)
+
+    assert (job_dir / "artifacts" / "hunyuan_prompt.md").exists()
+    assert not (job_dir / "artifacts" / "hunyuan_request.json").exists()
+    assert not (job_dir / "artifacts" / "hunyuan_response.json").exists()
+    assert _read_json(job_dir / "status.json") == {"status": "pending"}
 
 
 def _write_job(
