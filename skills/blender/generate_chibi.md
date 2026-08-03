@@ -1,11 +1,19 @@
 # generate_chibi.md — Blender Chibi Character Generation Skill
 
 > Always read `skills/common/SYSTEM.md` before executing this skill.
+> Always read `skills/blender/character_design_pipeline.md` before modeling.
 
 ---
 
 ## Mission
-Design and generate 3D printable chibi-style figures (exaggerated large heads, small limbs, cute proportions) with clean topology and stout, print-friendly extremities using the Blender Python API.
+Design and generate 3D printable chibi-style figures with professional character appeal: oversized expressive heads, memorable silhouettes, cute proportions, identity-specific accessories, and stout print-friendly extremities using the Blender Python API.
+
+Before modeling, follow the shared Character Design Pipeline:
+- Analyze character type, age, personality, visual theme, mood, art style, target audience, identity, accessories, and important features.
+- Write `artifacts/character_design_sheet.md`.
+- Build a silhouette that reads as chibi and as the requested identity before adding details.
+- Use large eyes, expressive mouth, cheeks, and eyebrows where appropriate.
+- Run visual review before export; do not export a generic cute blob.
 
 ---
 
@@ -18,6 +26,7 @@ Design and generate 3D printable chibi-style figures (exaggerated large heads, s
 ## Mesh Rules
 - Weld hair meshes, eyes, and expressions into the skull.
 - Join the oversized head, small limbs, and torso using clean Union/Remesh operations to form a single solid skin.
+- Attach hats, graduation caps, tools, backpacks, capes, and props to the body, hair, clothing, or base.
 
 ---
 
@@ -36,6 +45,7 @@ Design and generate 3D printable chibi-style figures (exaggerated large heads, s
 ## Printability Rules
 - Chibi figures have a high center of gravity (large head). Always include a wide, solid stand base (thickness: 3.0mm, diameter: 40mm) to prevent tipping.
 - Orient flat with the base plate down.
+- Strengthen ankles, neck, tiny hands, hair tips, and accessories before mesh repair.
 
 ---
 

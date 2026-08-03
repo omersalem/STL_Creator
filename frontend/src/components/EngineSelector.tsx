@@ -5,44 +5,64 @@ interface EngineSelectorProps {
   onChange: (engine: EngineType) => void;
 }
 
-const ENGINE_DETAILS = {
-  auto: {
-    label: 'Auto Detect',
-    desc: 'Intelligently routes to CadQuery for mechanical parts, or Blender for organic models.',
+const STRATEGY_DETAILS: Record<string, { label: string; desc: string; key: EngineType }> = {
+  automatic: {
+    key: 'automatic',
+    label: 'Automatic (Recommended)',
+    desc: 'Intelligently orchestrates the best specialized engine: CadQuery for mechanical engineering, Hunyuan3D for organic models, with Blender cleanup.',
   },
-  cadquery: {
-    label: 'CadQuery',
-    desc: 'Generates parametric CAD solids. Ideal for precise dimensions, joints, and assemblies.',
+  cadquery_only: {
+    key: 'cadquery_only',
+    label: 'CadQuery Only',
+    desc: 'Forces CadQuery parametric CAD solids. Ideal for precise dimensions, brackets, boxes, and STEP export.',
   },
-  blender: {
-    label: 'Blender Mesh',
-    desc: 'Generates polygonal subdivision meshes. Ideal for sculptures, organic shapes, and artistic models.',
+  hunyuan3d_only: {
+    key: 'hunyuan3d_only',
+    label: 'Hunyuan3D Only',
+    desc: 'Forces Hunyuan3D organic AI generation for characters, anime, creatures, miniatures, and statues.',
+  },
+  blender_repair_only: {
+    key: 'blender_repair_only',
+    label: 'Blender Repair Only',
+    desc: 'Runs Blender post-processing pipeline for mesh cleanup, repair, decimation, and printability optimization.',
   },
 };
 
+function normalizeStrategyKey(engine: EngineType): string {
+  const mode = String(engine);
+  if (mode === 'auto') return 'automatic';
+  if (mode === 'cadquery') return 'cadquery_only';
+  if (mode === 'hunyuan3d') return 'hunyuan3d_only';
+  if (mode === 'blender') return 'blender_repair_only';
+  return mode;
+}
+
 export const EngineSelector: React.FC<EngineSelectorProps> = ({ selected, onChange }) => {
+  const currentKey = normalizeStrategyKey(selected);
+
   return (
     <div className="flex flex-col gap-2">
       <label className="text-xs font-semibold tracking-wider text-gray-500 uppercase">
-        Execution Engine
+        Generation Strategy
       </label>
       
       {/* Segmented Control */}
-      <div className="grid grid-cols-3 bg-[#111318] p-1 rounded-lg border border-[#232733] w-full">
-        {(Object.keys(ENGINE_DETAILS) as EngineType[]).map(engine => {
-          const active = selected === engine;
+      <div className="grid grid-cols-2 gap-1 bg-[#111318] p-1 rounded-lg border border-[#232733] w-full">
+        {Object.keys(STRATEGY_DETAILS).map((key) => {
+          const active = currentKey === key;
+          const item = STRATEGY_DETAILS[key];
           return (
             <button
-              key={engine}
+              key={key}
               type="button"
-              onClick={() => onChange(engine)}
-              className={`py-1.5 px-3 rounded-md text-xs font-medium transition-all ${
+              onClick={() => onChange(item.key)}
+              className={`py-1.5 px-2 rounded-md text-xs font-medium transition-all truncate text-center ${
                 active
-                  ? 'bg-blue-600 text-white shadow-sm'
+                  ? 'bg-blue-600 text-white shadow-sm font-semibold'
                   : 'text-gray-400 hover:text-white'
               }`}
             >
-              {ENGINE_DETAILS[engine].label}
+              {item.label}
             </button>
           );
         })}
@@ -50,7 +70,7 @@ export const EngineSelector: React.FC<EngineSelectorProps> = ({ selected, onChan
       
       {/* Description Text */}
       <span className="text-[11px] text-gray-500 leading-normal min-h-[32px] px-1">
-        {ENGINE_DETAILS[selected].desc}
+        {STRATEGY_DETAILS[currentKey]?.desc || STRATEGY_DETAILS.automatic.desc}
       </span>
     </div>
   );

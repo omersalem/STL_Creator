@@ -1,11 +1,19 @@
 # generate_toy.md — Blender Toy Generation Skill
 
 > Always read `skills/common/SYSTEM.md` before executing this skill.
+> Read `skills/blender/character_design_pipeline.md` when the toy is a character, creature, animal, action figure, mascot, or miniature.
 
 ---
 
 ## Mission
-Design and generate 3D printable toys, action figures, and puzzle blocks with robust parts, durable joints, and smooth child-safe rounded corners using the Blender Python API.
+Design and generate 3D printable toys, action figures, mascots, and puzzle blocks with robust parts, durable joints, strong visual identity, and smooth child-safe rounded corners using the Blender Python API.
+
+For character toys and action figures:
+- Analyze character type, age impression, personality, visual theme, mood, art style, target audience, identity, accessories, and important features.
+- Write `artifacts/character_design_sheet.md`.
+- Build a toy-like silhouette from head shape, costume, prop, pose, backpack, helmet, animal ears, or base before adding details.
+- Use expressive faces and appealing proportions.
+- Run visual review before export; do not export a generic rounded toy body.
 
 ---
 
@@ -18,6 +26,7 @@ Design and generate 3D printable toys, action figures, and puzzle blocks with ro
 ## Mesh Rules
 - Weld all joints or model precise assembly clearances (0.3mm - 0.4mm gap) if the toy features articulating joints.
 - All outer edges must be filleted or chamfered.
+- For static character toys, merge all accessories into the body or base unless the design intentionally uses safe assembly parts.
 
 ---
 
@@ -38,6 +47,7 @@ Design and generate 3D printable toys, action figures, and puzzle blocks with ro
 ## Printability Rules
 - Orient parts to minimize supports.
 - Add flat bottom areas to allow toys to stand upright.
+- Strengthen hands, ankles, ears, hair, props, and costume details for child-safe durability.
 
 ---
 

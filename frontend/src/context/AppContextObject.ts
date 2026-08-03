@@ -24,7 +24,8 @@ export interface AppContextValue {
 
 export const AppContext = createContext<AppContextValue>({
   settings: {
-    defaultEngine: 'auto',
+    generationStrategy: 'automatic',
+    defaultEngine: 'automatic',
     defaultQuality: 'balanced',
     preferredAi: 'codex',
     outputFolder: '',

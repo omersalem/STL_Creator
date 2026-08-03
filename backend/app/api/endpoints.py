@@ -36,6 +36,78 @@ def get_health() -> dict[str, str]:
 
 
 # ---------------------------------------------------------------------------
+# Environment Readiness & Runtime Management
+# ---------------------------------------------------------------------------
+
+
+@router.get("/environment/status", response_model=dict[str, object])
+def get_environment_status() -> dict[str, object]:
+    """Retrieve environment readiness status and cached runtime state."""
+    from src.shared.environment import EnvironmentManager
+    mgr = EnvironmentManager()
+    cached = mgr.get_cached_state()
+    if cached:
+        return cached
+    return mgr.initialize_environment()
+
+
+@router.post("/environment/initialize", response_model=dict[str, object])
+def initialize_environment() -> dict[str, object]:
+    """Perform full 6-step environment boot sequence and return formatted report."""
+    from src.shared.environment import EnvironmentManager
+    mgr = EnvironmentManager()
+    return mgr.initialize_environment()
+
+
+# ---------------------------------------------------------------------------
+# Hunyuan3D Local Runtime Service Orchestration
+# ---------------------------------------------------------------------------
+
+
+@router.get("/hunyuan3d/status", response_model=dict[str, object])
+def get_hunyuan3d_status() -> dict[str, object]:
+    """Check Hunyuan3D API health and readiness."""
+    from src.agents.character.hunyuan.startup import HunyuanStartupManager
+    s = settings_manager.get_settings()
+    mgr = HunyuanStartupManager(
+        api_base_url=s.hunyuan3d_api_base_url,
+        health_endpoint=s.hunyuan3d_health_endpoint,
+        startup_command=s.hunyuan3d_startup_command,
+        working_directory=s.hunyuan3d_working_directory,
+        executable_path=s.hunyuan3d_executable_path,
+        startup_timeout_seconds=s.hunyuan3d_startup_timeout_seconds,
+        retry_interval_seconds=s.hunyuan3d_retry_interval_seconds,
+        auto_start_service=s.hunyuan3d_auto_start_service,
+    )
+    healthy = mgr.check_health()
+    return {
+        "healthy": healthy,
+        "apiUrl": s.hunyuan3d_api_base_url,
+        "healthUrl": mgr.health_url,
+        "autoStartEnabled": s.hunyuan3d_auto_start_service,
+        "startupCommand": s.hunyuan3d_startup_command,
+    }
+
+
+@router.post("/hunyuan3d/start", response_model=dict[str, object])
+def start_hunyuan3d_service() -> dict[str, object]:
+    """Trigger local Hunyuan3D startup command and poll health until ready."""
+    from src.agents.character.hunyuan.startup import HunyuanStartupManager
+    s = settings_manager.get_settings()
+    mgr = HunyuanStartupManager(
+        api_base_url=s.hunyuan3d_api_base_url,
+        health_endpoint=s.hunyuan3d_health_endpoint,
+        startup_command=s.hunyuan3d_startup_command,
+        working_directory=s.hunyuan3d_working_directory,
+        executable_path=s.hunyuan3d_executable_path,
+        startup_timeout_seconds=s.hunyuan3d_startup_timeout_seconds,
+        retry_interval_seconds=s.hunyuan3d_retry_interval_seconds,
+        auto_start_service=s.hunyuan3d_auto_start_service,
+    )
+    return mgr.ensure_service_running()
+
+
+# ---------------------------------------------------------------------------
 # Settings
 # ---------------------------------------------------------------------------
 
@@ -152,15 +224,19 @@ def get_ai_command(job_id: str = Path(..., pattern=r"^job_\d{8}_\d{6}$")) -> dic
     ai = job.preferred_ai
 
     # Skill selection hint
-    if job.engine_mode == "cadquery":
+    if job.selected_skill:
+        skill_hint = f"skills/{job.selected_skill}"
+    elif job.engine_mode in ("cadquery", "cadquery_only"):
         skill_hint = "skills/cadquery/generate_stl.md"
-    elif job.engine_mode == "blender":
-        skill_hint = "skills/blender/generate_stl.md"
+    elif job.engine_mode in ("hunyuan3d", "hunyuan3d_only"):
+        skill_hint = "skills/hunyuan3d/generate_character.md"
+    elif job.engine_mode in ("blender", "blender_repair_only"):
+        skill_hint = "skills/blender/mesh_repair.md"
     else:
-        # auto
+        # automatic orchestration
         skill_hint = (
-            "skills/cadquery/generate_stl.md "
-            "or skills/blender/generate_stl.md (choose best)"
+            "skills/cadquery/generate_stl.md (for mechanical) or "
+            "skills/hunyuan3d/generate_character.md (for artistic/organic)"
         )
 
     command = _build_command(
@@ -188,11 +264,10 @@ def _build_command(
             f"1. Read workspace.md first.\n"
             f"2. Read job.json, prompt.md, additional.md.\n"
             f"3. Read all files in input/.\n"
-            f"4. Engine mode: {engine_mode}. Quality: {quality}.\n"
-            f"5. Generate production-quality Python for the selected engine.\n"
-            f"6. Save generated Python to artifacts/generated.py.\n"
-            f"7. Execute the Python. If it fails, repair and retry up to 3 times.\n"
-            f"   Save each repair attempt as artifacts/repair_attempt_N.py.\n"
+            f"4. Engine strategy: {engine_mode}. Quality: {quality}.\n"
+            f"5. Execute CadQuery (mechanical) or Hunyuan3D + Blender cleanup (artistic).\n"
+            f"6. Save generated code to artifacts/generated.py.\n"
+            f"7. Execute and validate mesh. If repair needed, run Blender cleanup.\n"
             f"8. Save final deliverables (STL, STEP, OBJ) to output/.\n"
             f"9. Save execution.log to artifacts/.\n"
             f"10. Update status.json: {{\"status\": \"completed\"}}"
@@ -206,14 +281,14 @@ def _build_command(
         f"1. Read workspace.md — this is your primary context.\n"
         f"2. Read job.json, prompt.md, additional.md.\n"
         f"3. Read every file inside input/.\n"
-        f"4. Engine mode is '{engine_mode}'. Quality is '{quality}'.\n"
-        f"   - If auto: choose the best engine for the task.\n"
-        f"   - If cadquery: always use CadQuery. Export STEP + STL.\n"
-        f"   - If blender: always use Blender. Export STL (+ OBJ if appropriate).\n"
-        f"5. Generate clean, production-quality Python.\n"
-        f"6. Save the Python to artifacts/generated.py.\n"
-        f"7. Execute it. If execution fails, repair and retry up to 3 times.\n"
-        f"   Save each repair to artifacts/repair_attempt_N.py.\n"
+        f"4. Strategy mode is '{engine_mode}'. Quality is '{quality}'.\n"
+        f"   - Automatic: CadQuery for mechanical/parametric; Hunyuan3D + Blender for artistic.\n"
+        f"   - CadQuery Only: Always use CadQuery. Export STEP + STL.\n"
+        f"   - Hunyuan3D Only: Always use Hunyuan3D. Pass to Blender for cleanup + STL.\n"
+        f"   - Blender Repair Only: Run mesh cleanup, repair, and optimization on input.\n"
+        f"5. Generate clean, production-quality execution scripts.\n"
+        f"6. Save Python to artifacts/generated.py.\n"
+        f"7. Execute & validate output. Repair up to 3 times if non-manifold or invalid.\n"
         f"8. Save all final output files to output/.\n"
         f"9. Save execution.log to artifacts/.\n"
         f"10. Update status.json to {{\"status\": \"completed\"}} on success,\n"

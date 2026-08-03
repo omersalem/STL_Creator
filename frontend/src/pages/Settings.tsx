@@ -9,6 +9,11 @@ import {
   SunMoon,
   Check,
   Loader2,
+  Globe,
+  Zap,
+  Clock,
+  ShieldCheck,
+  Key,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -16,10 +21,21 @@ export const SettingsPage: React.FC = () => {
   const { settings, updateSettings } = useApp();
 
   const [preferredAi, setPreferredAi] = useState<PreferredAIType>(settings.preferredAi);
-  const [engine, setEngine] = useState<EngineType>(settings.defaultEngine);
+  const [engine, setEngine] = useState<EngineType>(settings.generationStrategy || settings.defaultEngine || 'automatic');
   const [quality, setQuality] = useState<QualityType>(settings.defaultQuality);
   const [outputFolder, setOutputFolder] = useState(settings.outputFolder);
   const [theme, setTheme] = useState<ThemeType>(settings.theme);
+
+  // Tencent Hunyuan3D 2.1 Hugging Face Space Remote API State
+  const [hunyuan3dEnabled, setHunyuan3dEnabled] = useState(settings.hunyuan3dEnabled ?? true);
+  const [hunyuan3dProvider, setHunyuan3dProvider] = useState(settings.hunyuan3dProvider ?? 'Tencent Hunyuan3D 2.1 Hugging Face Space');
+  const [hunyuan3dSpaceUrl, setHunyuan3dSpaceUrl] = useState(settings.hunyuan3dSpaceUrl ?? 'https://huggingface.co/spaces/Tencent/Hunyuan3D-2.1');
+  const [hunyuan3dApiBaseUrl, setHunyuan3dApiBaseUrl] = useState(settings.hunyuan3dApiBaseUrl ?? 'https://tencent-hunyuan3d-2-1.hf.space');
+  const [hunyuan3dApiToken, setHunyuan3dApiToken] = useState(settings.hunyuan3dApiToken ?? '');
+  const [hunyuan3dRequestTimeout, setHunyuan3dRequestTimeout] = useState(settings.hunyuan3dRequestTimeout ?? 300);
+  const [hunyuan3dRetryCount, setHunyuan3dRetryCount] = useState(settings.hunyuan3dRetryCount ?? 3);
+  const [hunyuan3dPollingInterval, setHunyuan3dPollingInterval] = useState(settings.hunyuan3dPollingInterval ?? 3.0);
+  const [hunyuan3dMaxJobDuration, setHunyuan3dMaxJobDuration] = useState(settings.hunyuan3dMaxJobDuration ?? 600);
 
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -30,10 +46,20 @@ export const SettingsPage: React.FC = () => {
     try {
       await updateSettings({
         preferredAi,
+        generationStrategy: (engine as any) || 'automatic',
         defaultEngine: engine,
         defaultQuality: quality,
         outputFolder,
         theme,
+        hunyuan3dEnabled,
+        hunyuan3dProvider,
+        hunyuan3dSpaceUrl,
+        hunyuan3dApiBaseUrl,
+        hunyuan3dApiToken,
+        hunyuan3dRequestTimeout,
+        hunyuan3dRetryCount,
+        hunyuan3dPollingInterval,
+        hunyuan3dMaxJobDuration,
       });
       setSuccess(true);
       setTimeout(() => setSuccess(false), 2000);
@@ -86,15 +112,15 @@ export const SettingsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Engine Defaults */}
+          {/* Generation Strategy */}
           <div className="p-5 rounded-xl bg-[#161920] border border-[#232733] flex flex-col gap-4">
             <div className="flex items-center gap-2 border-b border-[#232733] pb-3">
               <Cpu size={16} className="text-gray-400" />
-              <span className="text-xs font-semibold text-white tracking-wide">Default CAD Engine</span>
+              <span className="text-xs font-semibold text-white tracking-wide">Generation Strategy</span>
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="default-engine-select" className="text-xs text-gray-400 font-medium">
-                Engine Selection
+                Multi-Engine Orchestration Mode
               </label>
               <select
                 id="default-engine-select"
@@ -102,10 +128,120 @@ export const SettingsPage: React.FC = () => {
                 onChange={(e) => setEngine(e.target.value as EngineType)}
                 className="bg-[#111318] border border-[#232733] text-xs text-white rounded-lg p-2.5 outline-none focus:border-blue-500 transition-colors w-full cursor-pointer"
               >
-                <option value="auto">Auto — AI decides based on prompt</option>
-                <option value="cadquery">CadQuery — Parametric solid modeling</option>
-                <option value="blender">Blender — Organic polygon meshes</option>
+                <option value="automatic">Automatic (Recommended) — Selects best engine for task</option>
+                <option value="cadquery_only">CadQuery Only — Parametric engineering & STEP generation</option>
+                <option value="hunyuan3d_only">Hunyuan3D Remote Only — Organic & artistic 3D generation</option>
+                <option value="blender_repair_only">Blender Repair Only — Mesh optimization & repair</option>
               </select>
+            </div>
+          </div>
+
+          {/* Tencent Hunyuan3D 2.1 Remote API Configuration */}
+          <div className="p-5 rounded-xl bg-[#161920] border border-[#232733] flex flex-col gap-4">
+            <div className="flex items-center justify-between border-b border-[#232733] pb-3">
+              <div className="flex items-center gap-2">
+                <Globe size={16} className="text-blue-400" />
+                <span className="text-xs font-semibold text-white tracking-wide">Tencent Hunyuan3D 2.1 Remote API</span>
+              </div>
+              <label className="flex items-center gap-2 cursor-pointer text-xs text-gray-300">
+                <input
+                  type="checkbox"
+                  checked={hunyuan3dEnabled}
+                  onChange={(e) => setHunyuan3dEnabled(e.target.checked)}
+                  className="rounded bg-[#111318] border-[#232733] text-blue-600 focus:ring-0"
+                />
+                Enabled
+              </label>
+            </div>
+
+            <p className="text-[11px] text-gray-500 leading-relaxed -mt-2">
+              All artistic and organic generation requests are dispatched to Tencent's Hunyuan3D 2.1 Hugging Face Space API. No local GPU or local inference processes are required.
+            </p>
+
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[11px] text-gray-400 font-medium">Provider Name</label>
+                <input
+                  type="text"
+                  value={hunyuan3dProvider}
+                  onChange={(e) => setHunyuan3dProvider(e.target.value)}
+                  className="bg-[#111318] border border-[#232733] text-xs text-white rounded-lg p-2.5 outline-none focus:border-blue-500 font-mono"
+                />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[11px] text-gray-400 font-medium">Hugging Face Space URL</label>
+                <input
+                  type="text"
+                  value={hunyuan3dSpaceUrl}
+                  onChange={(e) => setHunyuan3dSpaceUrl(e.target.value)}
+                  className="bg-[#111318] border border-[#232733] text-xs text-white rounded-lg p-2.5 outline-none focus:border-blue-500 font-mono"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] text-gray-400 font-medium">API Base URL</label>
+                  <input
+                    type="text"
+                    value={hunyuan3dApiBaseUrl}
+                    onChange={(e) => setHunyuan3dApiBaseUrl(e.target.value)}
+                    className="bg-[#111318] border border-[#232733] text-xs text-white rounded-lg p-2.5 outline-none focus:border-blue-500 font-mono"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] text-gray-400 font-medium flex items-center gap-1">
+                    <Key size={11} className="text-gray-500" /> API Token (Optional)
+                  </label>
+                  <input
+                    type="password"
+                    value={hunyuan3dApiToken}
+                    onChange={(e) => setHunyuan3dApiToken(e.target.value)}
+                    className="bg-[#111318] border border-[#232733] text-xs text-white rounded-lg p-2.5 outline-none focus:border-blue-500 font-mono"
+                    placeholder="hf_..."
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] text-gray-400 font-medium flex items-center gap-1">
+                    <Clock size={11} className="text-gray-500" /> Timeout (s)
+                  </label>
+                  <input
+                    type="number"
+                    value={hunyuan3dRequestTimeout}
+                    onChange={(e) => setHunyuan3dRequestTimeout(Number(e.target.value))}
+                    className="bg-[#111318] border border-[#232733] text-xs text-white rounded-lg p-2.5 outline-none focus:border-blue-500 font-mono"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] text-gray-400 font-medium flex items-center gap-1">
+                    <Zap size={11} className="text-gray-500" /> Retry Count
+                  </label>
+                  <input
+                    type="number"
+                    value={hunyuan3dRetryCount}
+                    onChange={(e) => setHunyuan3dRetryCount(Number(e.target.value))}
+                    className="bg-[#111318] border border-[#232733] text-xs text-white rounded-lg p-2.5 outline-none focus:border-blue-500 font-mono"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] text-gray-400 font-medium">Poll Interval (s)</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={hunyuan3dPollingInterval}
+                    onChange={(e) => setHunyuan3dPollingInterval(Number(e.target.value))}
+                    className="bg-[#111318] border border-[#232733] text-xs text-white rounded-lg p-2.5 outline-none focus:border-blue-500 font-mono"
+                  />
+                </div>
+              </div>
+
+              <div className="p-3 rounded-lg bg-blue-500/10 border border-blue-500/20 text-[11px] text-blue-300 flex items-center gap-2 mt-1">
+                <ShieldCheck size={14} className="text-blue-400 shrink-0" />
+                <span>Exponential Backoff active for HTTP 429, 503, and queue full errors. Assets are cached locally.</span>
+              </div>
             </div>
           </div>
 

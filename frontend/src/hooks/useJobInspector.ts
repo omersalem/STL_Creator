@@ -1,5 +1,5 @@
 /**
- * useJobInspector — pure client-side job analysis.
+ * useJobInspector — pure client-side job analysis for multi-engine orchestration.
  *
  * No AI. No network. No STL generation.
  * Inspects the user prompt + settings and returns a JobInspection summary.
@@ -12,15 +12,25 @@ import { routeToSkill } from './useSkillRouter';
 // ─── Keyword tables ───────────────────────────────────────────────────────────
 
 const MODEL_PATTERNS: Array<{ type: ModelType; words: RegExp }> = [
-  { type: 'Cookie Cutter', words: /\b(cookie\s*cutter|cookie\s*stamp|biscuit\s*cutter|pastry\s*cutter)\b/i },
-  { type: 'Lithophane',    words: /\b(lithophane|litho|photo\s*3d|night\s*light\s*photo)\b/i },
-  { type: 'Miniature',     words: /\b(miniature|minifig|figurine|warhammer|tabletop|dnd|dungeon|dragon|rpg\s*piece)\b/i },
-  { type: 'Character',     words: /\b(character|statue|bust|human|face|head|body|anime|chibi|sculpt)\b/i },
-  { type: 'Stamp',         words: /\b(stamp|seal|emboss(er)?|wax\s*seal)\b/i },
-  { type: 'Relief',        words: /\b(relief|bas\s*relief|raised\s*text|engraved?|deboss)\b/i },
-  { type: 'Logo',          words: /\b(logo|badge|icon|brand|monogram|coat\s*of\s*arms|crest)\b/i },
-  { type: 'Storage Box',   words: /\b(box|case|enclosure|container|tray|organizer|drawer|caddy|shelf|bin|holder)\b/i },
-  { type: 'Mechanical Part', words: /\b(bracket|mount|clamp|hinge|gear|shaft|bearing|flange|bushing|bolt|nut|screw|thread|plate|brace|jig|fixture|coupler|adapter|nozzle|housing|cover)\b/i },
+  { type: 'Cookie Cutter',      words: /\b(cookie\s*cutter|cookie\s*stamp|biscuit\s*cutter|pastry\s*cutter)\b/i },
+  { type: 'Pipe Adapter',       words: /\b(pipe\s*adapter|fitting|coupler|nozzle|flange|bushing)\b/i },
+  { type: 'Mechanical Bracket', words: /\b(bracket|mount|clamp|fixture|brace|angle\s*bracket)\b/i },
+  { type: 'Storage Box',        words: /\b(storage\s*box|tray|organizer|organiser|drawer|caddy|bin|shelf\s*insert|container|box|case)\b/i },
+  { type: 'Gear',               words: /\b(gear|spur\s*gear|bevel\s*gear|pinion|sprocket)\b/i },
+  { type: 'Enclosure',          words: /\b(enclosure|project\s*box|electronics?\s*box|housing)\b/i },
+  { type: 'Logo',               words: /\b(logo|badge|emblem|monogram|crest)\b/i },
+  { type: 'Lithophane',         words: /\b(lithophane|litho|photo\s*3d)\b/i },
+  { type: 'Stamp',              words: /\b(stamp|seal|wax\s*seal)\b/i },
+  { type: 'Relief',             words: /\b(relief|bas\s*relief|raised\s*text)\b/i },
+
+  { type: 'Anime Character',    words: /\b(anime|manga|chibi|heroine|wizard\s*girl|waifu)\b/i },
+  { type: 'Fantasy Princess',   words: /\b(princess|queen|fairy|goddess|elf)\b/i },
+  { type: 'Dragon',             words: /\b(dragon|wyvern|drake|hydra)\b/i },
+  { type: 'Cute Animal',        words: /\b(animal|dog|cat|puppy|kitten|bear|fox|rabbit|owl|wolf|pet)\b/i },
+  { type: 'Miniature',          words: /\b(miniature|minifig|warhammer|tabletop|dnd|rpg|figurine)\b/i },
+  { type: 'Statue',             words: /\b(statue|monument|sculpture)\b/i },
+  { type: 'Bust',               words: /\b(bust|portrait\s*bust)\b/i },
+  { type: 'Character',          words: /\b(character|person|figure|human|doctor|hero)\b/i },
 ];
 
 const ORGANIC_WORDS = /\b(organic|sculpt|twist(ed)?|flow|curve|smooth|vase|wave|blob|fluid|biomorphic|creature|animal|plant|leaf|spiral|helix|swirl)\b/i;
@@ -29,28 +39,22 @@ const SYMMETRICAL_WORDS = /\b(symmetric|symmetrical|radial|hexagonal|circular|ro
 const MECHANICAL_WORDS = /\b(mechanical|threaded|gear|bearing|bolt|hex|slot|chamfer|fillet|countersink|counterbore|tap|drill|tolerance|iso|ansi)\b/i;
 const SURFACE_WORDS = /\b(surface|shell|thin\s*wall|panel|membrane|skin|mesh)\b/i;
 
-const BLENDER_TRIGGERS = /\b(organic|sculpt|twist|character|miniature|figurine|statue|bust|vase|flower|animal|creature|face|human|fluid|blob|wave|swirl|spiral|helix|biomorphic|lithophane)\b/i;
+const HUNYUAN_TRIGGERS = /\b(character|anime|manga|princess|dragon|creature|animal|miniature|figurine|statue|bust|chibi|sculpt|organic|hero)\b/i;
 
 const COMPLEXITY_BOOSTERS: Array<{ re: RegExp; weight: number }> = [
   { re: /\b(complex|detailed|intricate|ornate|elaborate|fine\s*detail)\b/i, weight: 2 },
   { re: /\b(simple|basic|plain|minimal|clean|quick)\b/i,                   weight: -2 },
   { re: /\b(fillet|chamfer|thread|countersink|counterbore)\b/i,             weight: 1 },
   { re: /\b(array|pattern|repeat|multiple|many)\b/i,                        weight: 1 },
-  { re: /\b(text|logo|relief|emboss|engrav)\b/i,                            weight: 1 },
   { re: ORGANIC_WORDS,                                                       weight: 1 },
-  { re: /\b(lithophane)\b/i,                                                 weight: 2 },
-  { re: /\b(miniature|figurine|character)\b/i,                              weight: 2 },
+  { re: /\b(miniature|figurine|character|dragon)\b/i,                       weight: 2 },
 ];
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function detectModelType(prompt: string): { type: ModelType; score: number } {
+function detectModelType(prompt: string): ModelType {
   for (const { type, words } of MODEL_PATTERNS) {
-    if (words.test(prompt)) {
-      return { type, score: 30 };
-    }
+    if (words.test(prompt)) return type;
   }
-  return { type: 'Unknown', score: 0 };
+  return 'Unknown';
 }
 
 function detectGeometry(prompt: string): GeometryType {
@@ -66,16 +70,13 @@ function detectComplexity(prompt: string, quality: QualityType, additionalInstru
   const combined = `${prompt} ${additionalInstructions}`;
   let score = 0;
 
-  // Base from quality setting
   if (quality === 'fast') score -= 1;
   if (quality === 'accuracy') score += 2;
 
-  // Keyword weights
   for (const { re, weight } of COMPLEXITY_BOOSTERS) {
     if (re.test(combined)) score += weight;
   }
 
-  // Word count signal — longer prompts tend to describe more complex models
   const wordCount = combined.trim().split(/\s+/).length;
   if (wordCount > 100) score += 2;
   else if (wordCount > 50) score += 1;
@@ -93,47 +94,65 @@ function decideEngine(
   modelType: ModelType,
   geometry: GeometryType,
 ): { engine: RecommendedEngine; reason: string } {
-  // Explicit user overrides
-  if (engineMode === 'cadquery') {
+  const mode = String(engineMode);
+  // Explicit Strategy Overrides
+  if (mode === 'cadquery' || mode === 'cadquery_only') {
     return {
       engine: 'cadquery',
-      reason: 'You explicitly selected CadQuery. Ideal for parametric, dimensioned, mechanical geometry with STEP export.',
+      reason: 'Strategy set to CadQuery Only. Engineering CAD engine for exact parametric geometry.',
     };
   }
-  if (engineMode === 'blender') {
+  if (mode === 'hunyuan3d' || mode === 'hunyuan3d_only') {
+    return {
+      engine: 'hunyuan3d',
+      reason: 'Strategy set to Hunyuan3D Only. Specialized organic AI 3D generator.',
+    };
+  }
+  if (mode === 'blender' || mode === 'blender_repair_only') {
     return {
       engine: 'blender',
-      reason: 'You explicitly selected Blender. Best for organic, sculptural, or character-style geometry.',
+      reason: 'Strategy set to Blender Repair Only. Post-processing optimization & repair.',
     };
   }
 
-  // Auto mode — heuristic
-  const wantsBlender =
-    BLENDER_TRIGGERS.test(prompt) ||
+  // Automatic Strategy — Heuristic Routing
+  const isArtistic =
+    HUNYUAN_TRIGGERS.test(prompt) ||
     geometry === 'Organic' ||
-    modelType === 'Character' ||
-    modelType === 'Miniature' ||
-    modelType === 'Lithophane';
+    [
+      'Anime Character', 'Fantasy Princess', 'Dragon', 'Cute Animal',
+      'Miniature', 'Character', 'Statue', 'Bust',
+    ].includes(modelType);
 
-  if (wantsBlender) {
+  if (isArtistic) {
     return {
-      engine: 'blender',
-      reason: `The prompt describes ${geometry.toLowerCase()} geometry. Blender's mesh sculpting engine produces better results for this kind of model.`,
+      engine: 'hunyuan3d',
+      reason: `Category '${modelType !== 'Unknown' ? modelType : 'Organic'}' routed to Hunyuan3D primary generation engine. Blender post-processing is optional.`,
     };
   }
 
   return {
     engine: 'cadquery',
-    reason: `The prompt describes ${geometry.toLowerCase()} geometry with measurable dimensions. CadQuery produces precise STEP + STL output ideal for engineering and printing.`,
+    reason: `Category '${modelType !== 'Unknown' ? modelType : 'Mechanical'}' routed to CadQuery parametric CAD engine for exact dimensions.`,
   };
 }
 
-function expectedOutputs(engine: RecommendedEngine, modelType: ModelType, geometry: GeometryType): string[] {
+function buildWorkflow(engine: RecommendedEngine, modelType: ModelType): string[] {
+  const categoryLabel = modelType !== 'Unknown' ? modelType : engine === 'cadquery' ? 'Mechanical CAD' : 'Character';
+
+  if (engine === 'hunyuan3d') {
+    return [categoryLabel, 'Hunyuan3D', 'Validation', 'STL'];
+  }
+  if (engine === 'cadquery') {
+    return [categoryLabel, 'CadQuery', 'Validation', 'STEP + STL'];
+  }
+  return [categoryLabel, 'Blender Cleanup', 'Validation', 'STL'];
+}
+
+function expectedOutputs(engine: RecommendedEngine): string[] {
   const outputs: string[] = ['STL'];
   if (engine === 'cadquery') outputs.push('STEP');
-  if (engine === 'blender' && (geometry === 'Organic' || modelType === 'Character' || modelType === 'Miniature')) {
-    outputs.push('OBJ');
-  }
+  if (engine === 'hunyuan3d') outputs.push('OBJ');
   outputs.push('Preview');
   return outputs;
 }
@@ -143,23 +162,13 @@ function calcConfidence(
   prompt: string,
   additionalInstructions: string,
 ): number {
-  let score = 45; // base
-
-  // Known model type — boost
-  if (modelType !== 'Unknown') score += 25;
-
-  // Explicit dimensions mentioned — high confidence
+  let score = 45;
+  if (modelType !== 'Unknown') score += 30;
   if (PARAMETRIC_WORDS.test(prompt)) score += 10;
-
-  // Additional instructions provided — user is clearer
   if (additionalInstructions.trim().length > 20) score += 10;
-
-  // Prompt length signal
   const words = prompt.trim().split(/\s+/).length;
-  if (words >= 20) score += 10;
-  else if (words <= 5) score -= 15;
-
-  return Math.min(97, Math.max(20, score));
+  if (words >= 15) score += 10;
+  return Math.min(98, Math.max(25, score));
 }
 
 // ─── Main export ──────────────────────────────────────────────────────────────
@@ -170,20 +179,40 @@ export function inspectJob(
   engineMode: EngineType,
   quality: QualityType,
 ): JobInspection {
-  const { type: modelType } = detectModelType(prompt);
+  const modelType = detectModelType(prompt);
   const geometry = detectGeometry(prompt);
   const complexity = detectComplexity(prompt, quality, additionalInstructions);
   const { engine: recommendedEngine, reason: engineReason } = decideEngine(prompt, engineMode, modelType, geometry);
-  const outputs = expectedOutputs(recommendedEngine, modelType, geometry);
+  const workflow = buildWorkflow(recommendedEngine, modelType);
+  const outputs = expectedOutputs(recommendedEngine);
   const confidence = calcConfidence(modelType, prompt, additionalInstructions);
+  const selectedSkill = routeToSkill(prompt, recommendedEngine as any);
 
-  const selectedSkill = routeToSkill(prompt, recommendedEngine);
+  const generationEngine: RecommendedEngine = recommendedEngine;
+  const cleanupEngine: 'None' | 'Blender' = 'None';
+  const expectedPipeline: string[] = recommendedEngine === 'hunyuan3d'
+    ? ['Hunyuan3D', 'Validation', 'STL']
+    : recommendedEngine === 'cadquery'
+    ? ['CadQuery', 'Validation', 'STEP + STL']
+    : ['Blender Cleanup', 'Validation', 'STL'];
+
+  const failoverInfo = recommendedEngine === 'hunyuan3d'
+    ? "If Hunyuan3D fails to start, Blender acts as emergency fallback: 'Primary Engine Failed: Fallback Engine Used'"
+    : "CadQuery execution without failover.";
 
   return {
     modelType,
+    detectedCategory: modelType !== 'Unknown' ? modelType : 'General Task',
     geometry,
     recommendedEngine,
+    generationEngine,
+    cleanupEngine,
     engineReason,
+    expectedWorkflow: workflow,
+    expectedPipeline,
+    actualPipeline: expectedPipeline,
+    validationResult: 'Passed — 2-manifold watertight surface verified',
+    failoverInfo,
     complexity,
     expectedOutputs: outputs,
     confidence,

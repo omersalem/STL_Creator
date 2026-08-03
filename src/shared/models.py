@@ -7,7 +7,12 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 PipelineType = Literal["organic_character", "parametric_cad"]
-EngineType = Literal["auto", "cadquery", "blender"]
+EngineType = Literal[
+    "auto", "automatic",
+    "cadquery", "cadquery_only",
+    "hunyuan3d", "hunyuan3d_only",
+    "blender", "blender_repair_only",
+]
 QualityLevel = Literal["fast", "balanced", "accuracy"]
 
 
@@ -23,8 +28,16 @@ class RouteDecision(BaseModel):
     pipeline: PipelineType
     confidence: float = Field(ge=0.0, le=1.0)
     reason: str
-    selected_engine: Literal["cadquery", "blender"]
+    selected_engine: Literal["cadquery", "hunyuan3d", "blender"]
+    generation_engine: Literal["cadquery", "hunyuan3d", "blender"] = "hunyuan3d"
+    cleanup_engine: Literal["none", "blender"] = "none"
     selected_skill: str
+    detected_category: str = "General Part"
+    expected_workflow: list[str] = Field(default_factory=list)
+    expected_pipeline: list[str] = Field(default_factory=list)
+    actual_pipeline: list[str] = Field(default_factory=list)
+    validation_result: str = "Pending Execution Validation"
+    failover_policy: str = "If Hunyuan3D fails to start, Blender acts as emergency fallback."
 
 
 class QualityLoop(BaseModel):
@@ -45,6 +58,8 @@ class ValidationPolicy(BaseModel):
     repair_intersecting_meshes: bool = True
     repair_holes: bool = True
     merge_loose_parts: bool = True
+    auto_recommend_blender_cleanup: bool = True
+    max_poly_count: int = 500000
 
 
 class IntermediateArtifact(BaseModel):
@@ -111,8 +126,16 @@ class PipelinePlan(BaseModel):
     route_confidence: float = Field(ge=0.0, le=1.0)
     route_reason: str
     requested_engine: EngineType
-    selected_engine: Literal["cadquery", "blender"]
+    selected_engine: Literal["cadquery", "hunyuan3d", "blender"]
+    generation_engine: Literal["cadquery", "hunyuan3d", "blender"] = "hunyuan3d"
+    cleanup_engine: Literal["none", "blender"] = "none"
     selected_skill: str
+    detected_category: str = "General Part"
+    expected_workflow: list[str] = Field(default_factory=list)
+    expected_pipeline: list[str] = Field(default_factory=list)
+    actual_pipeline: list[str] = Field(default_factory=list)
+    validation_result: str = "Pending Execution Validation"
+    failover_policy: str = "If Hunyuan3D fails to start, Blender acts as emergency fallback."
     selected_subtype: str | None = None
     supporting_skills: list[str] = Field(default_factory=list)
     intermediate_artifacts: list[IntermediateArtifact]

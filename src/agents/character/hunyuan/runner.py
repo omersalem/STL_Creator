@@ -75,8 +75,9 @@ def run_hunyuan_for_job(
 
 
 def _adapter_for_mode(config: HunyuanConfig) -> HunyuanAdapter:
-    if config.mode == "api_server":
-        return ApiServerHunyuanAdapter()
+    from src.agents.character.hunyuan.hf_adapter import HuggingFaceHunyuan3D21Adapter
+    if config.mode == "hf_space_remote":
+        return HuggingFaceHunyuan3D21Adapter()
     return DryRunHunyuanAdapter()
 
 

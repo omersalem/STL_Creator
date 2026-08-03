@@ -1,0 +1,15 @@
+{
+  "timestamp": 1785756111.9007082,
+  "overall_status": "READY",
+  "services": {
+    "Backend API": "READY",
+    "Frontend": "READY",
+    "Hunyuan3D API": "READY",
+    "CadQuery": "READY",
+    "Blender": "READY",
+    "Validation Service": "READY",
+    "Workspace": "READY",
+    "Skill Packs": "READY",
+    "Templates": "READY"
+  }
+}

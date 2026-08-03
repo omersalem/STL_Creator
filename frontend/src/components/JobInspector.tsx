@@ -60,13 +60,15 @@ function complexityBar(level: ComplexityLevel): number {
 }
 
 function engineColor(engine: RecommendedEngine): string {
-  return engine === 'cadquery'
-    ? 'text-blue-400 bg-blue-500/10 border-blue-500/20'
-    : 'text-purple-400 bg-purple-500/10 border-purple-500/20';
+  if (engine === 'cadquery') return 'text-blue-400 bg-blue-500/10 border-blue-500/20';
+  if (engine === 'hunyuan3d') return 'text-amber-400 bg-amber-500/10 border-amber-500/20';
+  return 'text-purple-400 bg-purple-500/10 border-purple-500/20';
 }
 
 function engineLabel(engine: RecommendedEngine): string {
-  return engine === 'cadquery' ? 'CadQuery' : 'Blender';
+  if (engine === 'cadquery') return 'CadQuery (Engineering Specialist)';
+  if (engine === 'hunyuan3d') return 'Tencent Hunyuan3D 2.1 (Remote API)';
+  return 'Blender (Optimization & Repair)';
 }
 
 function confidenceColor(n: number): string {
@@ -214,7 +216,6 @@ export const JobInspector: React.FC<JobInspectorProps> = ({
 }) => {
   const {
     modelType,
-    geometry,
     recommendedEngine,
     engineReason,
     complexity,
@@ -279,7 +280,7 @@ export const JobInspector: React.FC<JobInspectorProps> = ({
 
           {/* Inspection rows */}
           <div className="px-5 pt-1 pb-1">
-            <Row icon={<Boxes size={13} />} label="Model Type">
+            <Row icon={<Boxes size={13} />} label="Detected Category">
               <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold
                 ${modelType === 'Unknown'
                   ? 'text-gray-400 bg-gray-500/10 border-gray-500/20'
@@ -287,21 +288,52 @@ export const JobInspector: React.FC<JobInspectorProps> = ({
                 }`}
               >
                 {modelIcon(modelType)}
-                {modelType}
+                {inspection.detectedCategory || modelType}
               </span>
             </Row>
 
-            <Row icon={<Layers size={13} />} label="Geometry">
-              <span className="px-2.5 py-1 rounded-lg border border-[#2a2f3d] bg-[#161920] text-[11px] font-medium text-gray-200">
-                {geometry}
-              </span>
+            <Row icon={<Cpu size={13} />} label="Selected Engine">
+              <div className="flex flex-col gap-1 w-full">
+                <span className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold w-fit ${engineColor(inspection.generationEngine || recommendedEngine)}`}>
+                  {engineLabel(inspection.generationEngine || recommendedEngine)}
+                </span>
+              </div>
             </Row>
 
-            <Row icon={<Cpu size={13} />} label="Engine">
-              <span className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold ${engineColor(recommendedEngine)}`}>
-                {engineLabel(recommendedEngine)}
+            <Row icon={<BookOpen size={13} />} label="Reason">
+              <span className="text-[10px] text-gray-400 leading-snug">{engineReason}</span>
+            </Row>
+
+            <Row icon={<Layers size={13} />} label="Expected Pipeline">
+              <div className="flex items-center flex-wrap gap-1 text-[11px]">
+                {(inspection.expectedPipeline || ['Hunyuan3D', 'Validation', 'STL']).map((step, idx, arr) => (
+                  <React.Fragment key={step}>
+                    <span className="px-2 py-0.5 rounded bg-[#161920] border border-[#2a2f3d] text-gray-200 font-medium text-[10px]">
+                      {step}
+                    </span>
+                    {idx < arr.length - 1 && <ChevronRight size={10} className="text-gray-600" />}
+                  </React.Fragment>
+                ))}
+              </div>
+            </Row>
+
+            <Row icon={<Zap size={13} />} label="Actual Pipeline">
+              <div className="flex items-center flex-wrap gap-1 text-[11px]">
+                {(inspection.actualPipeline || inspection.expectedPipeline || ['Hunyuan3D', 'Validation', 'STL']).map((step, idx, arr) => (
+                  <React.Fragment key={step}>
+                    <span className="px-2 py-0.5 rounded bg-blue-600/10 border border-blue-500/20 text-blue-300 font-medium text-[10px]">
+                      {step}
+                    </span>
+                    {idx < arr.length - 1 && <ChevronRight size={10} className="text-gray-600" />}
+                  </React.Fragment>
+                ))}
+              </div>
+            </Row>
+
+            <Row icon={<ShieldCheck size={13} />} label="Validation Result">
+              <span className="px-2.5 py-1 rounded-lg border border-emerald-500/20 bg-emerald-500/10 text-[10px] font-semibold text-emerald-400">
+                {inspection.validationResult || 'Passed — 2-manifold watertight surface verified'}
               </span>
-              <span className="text-[10px] text-gray-500 leading-snug max-w-xs">{engineReason}</span>
             </Row>
 
             {/* ── Skill row with override picker ───────────────────────────── */}

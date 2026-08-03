@@ -1,11 +1,19 @@
 # generate_statue.md — Blender Statue Generation Skill
 
 > Always read `skills/common/SYSTEM.md` before executing this skill.
+> Always read `skills/blender/character_design_pipeline.md` before modeling.
 
 ---
 
 ## Mission
-Design and generate 3D printable monuments, figurines, and full-scale statues with decorative pedestals, balanced proportions, and clean surface details using the Blender Python API.
+Design and generate 3D printable monuments, figurines, and statues with intentional character identity, readable silhouette, expressive pose, decorative pedestal integration, and clean printable surface details using the Blender Python API.
+
+Before modeling, follow the shared Character Design Pipeline:
+- Analyze subject identity, age impression, personality, theme, mood, art style, target audience, accessories, and important features.
+- Write `artifacts/character_design_sheet.md`.
+- Build the statue silhouette from pose, drapery, pedestal, hair/headwear, held objects, and robe/cape masses before fine sculpting.
+- Use facial planes, brows, mouth, and head angle to express the intended mood unless a neutral monument is explicitly requested.
+- Run visual review before export; do not export a generic figure on a block.
 
 ---
 
@@ -18,6 +26,7 @@ Design and generate 3D printable monuments, figurines, and full-scale statues wi
 ## Mesh Rules
 - Weld the figure mesh to the pedestal.
 - Clean up self-intersecting surfaces at the contact boundary to prevent slicing errors.
+- Integrate robes, capes, tools, plaques, and symbols as thick sculptural masses rather than thin sheets.
 
 ---
 
@@ -36,6 +45,7 @@ Design and generate 3D printable monuments, figurines, and full-scale statues wi
 ## Printability Rules
 - The statue base must be flat. Pedestals must be robust and act as a heavy counterweight.
 - Orient flat with the pedestal facing down on the build plate.
+- Use the pedestal and drapery as structural supports for arms, props, robes, and long silhouettes.
 
 ---
 

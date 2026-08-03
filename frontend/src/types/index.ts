@@ -1,17 +1,30 @@
 // ─── Settings ────────────────────────────────────────────────────────────────
 
-export type EngineType = 'auto' | 'cadquery' | 'blender';
+export type GenerationStrategy = 'automatic' | 'cadquery_only' | 'hunyuan3d_only' | 'blender_repair_only';
+export type EngineType = GenerationStrategy | 'auto' | 'cadquery' | 'blender';
 export type QualityType = 'fast' | 'balanced' | 'accuracy';
 export type ThemeType = 'dark' | 'light' | 'system';
 export type PreferredAIType = 'codex' | 'antigravity';
 
 /** Stored in localStorage — UI preferences only. No job data. */
 export interface Settings {
+  generationStrategy: GenerationStrategy;
   defaultEngine: EngineType;
   defaultQuality: QualityType;
   preferredAi: PreferredAIType;
   outputFolder: string;
   theme: ThemeType;
+
+  // Tencent Hunyuan3D 2.1 Hugging Face Space Remote API Settings
+  hunyuan3dEnabled?: boolean;
+  hunyuan3dProvider?: string;
+  hunyuan3dSpaceUrl?: string;
+  hunyuan3dApiBaseUrl?: string;
+  hunyuan3dApiToken?: string;
+  hunyuan3dRequestTimeout?: number;
+  hunyuan3dRetryCount?: number;
+  hunyuan3dPollingInterval?: number;
+  hunyuan3dMaxJobDuration?: number;
 }
 
 // ─── Jobs ────────────────────────────────────────────────────────────────────
@@ -45,7 +58,7 @@ export interface Job {
   status: JobStatus;
   preferredAi: PreferredAIType;
   engineMode: EngineType;
-  selectedEngine: EngineType | null;
+  selectedEngine: RecommendedEngine | null;
   quality: QualityType;
   prompt: string;
   additionalInstructions: string;
@@ -79,14 +92,24 @@ export interface JobStatusResponse {
 
 export type ModelType =
   | 'Cookie Cutter'
+  | 'Mechanical Bracket'
   | 'Mechanical Part'
   | 'Storage Box'
+  | 'Pipe Adapter'
+  | 'Anime Character'
+  | 'Fantasy Princess'
+  | 'Dragon'
+  | 'Cute Animal'
+  | 'Miniature'
   | 'Character'
+  | 'Statue'
+  | 'Bust'
   | 'Lithophane'
   | 'Stamp'
   | 'Relief'
   | 'Logo'
-  | 'Miniature'
+  | 'Gear'
+  | 'Enclosure'
   | 'Unknown';
 
 export type GeometryType =
@@ -99,14 +122,22 @@ export type GeometryType =
 
 export type ComplexityLevel = 'Very Low' | 'Low' | 'Medium' | 'High' | 'Very High';
 
-export type RecommendedEngine = 'cadquery' | 'blender';
+export type RecommendedEngine = 'cadquery' | 'hunyuan3d' | 'blender';
 
 /** Result of a pure local job inspection — no AI, no network. */
 export interface JobInspection {
   modelType: ModelType;
+  detectedCategory: string;
   geometry: GeometryType;
   recommendedEngine: RecommendedEngine;
+  generationEngine: RecommendedEngine;
+  cleanupEngine: 'None' | 'Blender';
   engineReason: string;
+  expectedWorkflow: string[];
+  expectedPipeline: string[];
+  actualPipeline: string[];
+  validationResult: string;
+  failoverInfo: string;
   complexity: ComplexityLevel;
   expectedOutputs: string[];        // e.g. ['STL', 'STEP']
   confidence: number;               // 0–100

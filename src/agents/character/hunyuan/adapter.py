@@ -107,7 +107,7 @@ class ApiServerHunyuanAdapter:
         mesh = _decode_response_payload(payload, content_type)
         return (
             HunyuanRunResult(
-                mode="api_server",
+                mode="hf_space_remote",
                 status="success",
                 source_prompt_path=request.source_prompt_path,
                 content_type=content_type,
