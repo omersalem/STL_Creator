@@ -12,7 +12,12 @@ from pydantic.alias_generators import to_camel
 # Type aliases
 # ------------------------------------------------------------------
 
-EngineMode = Literal["auto", "cadquery", "blender"]
+EngineMode = Literal[
+    "auto", "automatic",
+    "cadquery", "cadquery_only",
+    "hunyuan3d", "hunyuan3d_only",
+    "blender", "blender_repair_only",
+]
 QualityLevel = Literal["fast", "balanced", "accuracy"]
 JobStatus = Literal["pending", "running", "completed", "failed", "cancelled"]
 PreferredAI = Literal["codex", "antigravity"]

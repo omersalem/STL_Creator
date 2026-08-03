@@ -8,7 +8,8 @@ import * as api from '../api/client';
 const PREFS_KEY = 'stl_studio_prefs';
 
 const DEFAULT_SETTINGS: Settings = {
-  defaultEngine: 'auto',
+  generationStrategy: 'automatic',
+  defaultEngine: 'automatic',
   defaultQuality: 'balanced',
   preferredAi: 'codex',
   outputFolder: '',

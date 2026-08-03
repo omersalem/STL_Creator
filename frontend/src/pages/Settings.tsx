@@ -9,6 +9,10 @@ import {
   SunMoon,
   Check,
   Loader2,
+  Server,
+  Zap,
+  Terminal,
+  Clock,
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
@@ -16,10 +20,19 @@ export const SettingsPage: React.FC = () => {
   const { settings, updateSettings } = useApp();
 
   const [preferredAi, setPreferredAi] = useState<PreferredAIType>(settings.preferredAi);
-  const [engine, setEngine] = useState<EngineType>(settings.defaultEngine);
+  const [engine, setEngine] = useState<EngineType>(settings.generationStrategy || settings.defaultEngine || 'automatic');
   const [quality, setQuality] = useState<QualityType>(settings.defaultQuality);
   const [outputFolder, setOutputFolder] = useState(settings.outputFolder);
   const [theme, setTheme] = useState<ThemeType>(settings.theme);
+
+  // Hunyuan3D Service Configuration State
+  const [hunyuan3dEnabled, setHunyuan3dEnabled] = useState(settings.hunyuan3dEnabled ?? true);
+  const [hunyuan3dStartupCommand, setHunyuan3dStartupCommand] = useState(settings.hunyuan3dStartupCommand ?? 'start_hunyuan3d.bat');
+  const [hunyuan3dApiBaseUrl, setHunyuan3dApiBaseUrl] = useState(settings.hunyuan3dApiBaseUrl ?? 'http://127.0.0.1:8000');
+  const [hunyuan3dHealthEndpoint, setHunyuan3dHealthEndpoint] = useState(settings.hunyuan3dHealthEndpoint ?? '/health');
+  const [hunyuan3dStartupTimeoutSeconds, setHunyuan3dStartupTimeoutSeconds] = useState(settings.hunyuan3dStartupTimeoutSeconds ?? 60);
+  const [hunyuan3dRetryIntervalSeconds, setHunyuan3dRetryIntervalSeconds] = useState(settings.hunyuan3dRetryIntervalSeconds ?? 2.0);
+  const [hunyuan3dAutoStartService, setHunyuan3dAutoStartService] = useState(settings.hunyuan3dAutoStartService ?? true);
 
   const [saving, setSaving] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -30,10 +43,18 @@ export const SettingsPage: React.FC = () => {
     try {
       await updateSettings({
         preferredAi,
+        generationStrategy: (engine as any) || 'automatic',
         defaultEngine: engine,
         defaultQuality: quality,
         outputFolder,
         theme,
+        hunyuan3dEnabled,
+        hunyuan3dStartupCommand,
+        hunyuan3dApiBaseUrl,
+        hunyuan3dHealthEndpoint,
+        hunyuan3dStartupTimeoutSeconds,
+        hunyuan3dRetryIntervalSeconds,
+        hunyuan3dAutoStartService,
       });
       setSuccess(true);
       setTimeout(() => setSuccess(false), 2000);
@@ -86,15 +107,15 @@ export const SettingsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Engine Defaults */}
+          {/* Generation Strategy */}
           <div className="p-5 rounded-xl bg-[#161920] border border-[#232733] flex flex-col gap-4">
             <div className="flex items-center gap-2 border-b border-[#232733] pb-3">
               <Cpu size={16} className="text-gray-400" />
-              <span className="text-xs font-semibold text-white tracking-wide">Default CAD Engine</span>
+              <span className="text-xs font-semibold text-white tracking-wide">Generation Strategy</span>
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor="default-engine-select" className="text-xs text-gray-400 font-medium">
-                Engine Selection
+                Multi-Engine Orchestration Mode
               </label>
               <select
                 id="default-engine-select"
@@ -102,10 +123,107 @@ export const SettingsPage: React.FC = () => {
                 onChange={(e) => setEngine(e.target.value as EngineType)}
                 className="bg-[#111318] border border-[#232733] text-xs text-white rounded-lg p-2.5 outline-none focus:border-blue-500 transition-colors w-full cursor-pointer"
               >
-                <option value="auto">Auto — AI decides based on prompt</option>
-                <option value="cadquery">CadQuery — Parametric solid modeling</option>
-                <option value="blender">Blender — Organic polygon meshes</option>
+                <option value="automatic">Automatic (Recommended) — Selects best engine for task</option>
+                <option value="cadquery_only">CadQuery Only — Parametric engineering & STEP generation</option>
+                <option value="hunyuan3d_only">Hunyuan3D Only — Organic & artistic 3D generation</option>
+                <option value="blender_repair_only">Blender Repair Only — Mesh optimization & repair</option>
               </select>
+            </div>
+          </div>
+
+          {/* Hunyuan3D Service Configuration */}
+          <div className="p-5 rounded-xl bg-[#161920] border border-[#232733] flex flex-col gap-4">
+            <div className="flex items-center justify-between border-b border-[#232733] pb-3">
+              <div className="flex items-center gap-2">
+                <Server size={16} className="text-amber-400" />
+                <span className="text-xs font-semibold text-white tracking-wide">Hunyuan3D Service Configuration</span>
+              </div>
+              <label className="flex items-center gap-2 cursor-pointer text-xs text-gray-300">
+                <input
+                  type="checkbox"
+                  checked={hunyuan3dEnabled}
+                  onChange={(e) => setHunyuan3dEnabled(e.target.checked)}
+                  className="rounded bg-[#111318] border-[#232733] text-blue-600 focus:ring-0"
+                />
+                Enabled
+              </label>
+            </div>
+
+            <p className="text-[11px] text-gray-500 leading-relaxed -mt-2">
+              Hunyuan3D is the primary generator for organic models. If the service is stopped, the orchestrator automatically executes the startup command and polls the health endpoint before continuing.
+            </p>
+
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-col gap-1.5">
+                <label className="text-[11px] text-gray-400 font-medium flex items-center gap-1.5">
+                  <Terminal size={12} className="text-gray-500" /> Startup Command
+                </label>
+                <input
+                  type="text"
+                  value={hunyuan3dStartupCommand}
+                  onChange={(e) => setHunyuan3dStartupCommand(e.target.value)}
+                  className="bg-[#111318] border border-[#232733] text-xs text-white rounded-lg p-2.5 outline-none focus:border-blue-500 font-mono"
+                  placeholder="e.g. start_hunyuan3d.bat or python launch_api.py"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] text-gray-400 font-medium">API Base URL</label>
+                  <input
+                    type="text"
+                    value={hunyuan3dApiBaseUrl}
+                    onChange={(e) => setHunyuan3dApiBaseUrl(e.target.value)}
+                    className="bg-[#111318] border border-[#232733] text-xs text-white rounded-lg p-2.5 outline-none focus:border-blue-500 font-mono"
+                    placeholder="http://127.0.0.1:8000"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] text-gray-400 font-medium">Health Endpoint</label>
+                  <input
+                    type="text"
+                    value={hunyuan3dHealthEndpoint}
+                    onChange={(e) => setHunyuan3dHealthEndpoint(e.target.value)}
+                    className="bg-[#111318] border border-[#232733] text-xs text-white rounded-lg p-2.5 outline-none focus:border-blue-500 font-mono"
+                    placeholder="/health"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] text-gray-400 font-medium flex items-center gap-1.5">
+                    <Clock size={12} className="text-gray-500" /> Startup Timeout (sec)
+                  </label>
+                  <input
+                    type="number"
+                    value={hunyuan3dStartupTimeoutSeconds}
+                    onChange={(e) => setHunyuan3dStartupTimeoutSeconds(Number(e.target.value))}
+                    className="bg-[#111318] border border-[#232733] text-xs text-white rounded-lg p-2.5 outline-none focus:border-blue-500 font-mono"
+                  />
+                </div>
+                <div className="flex flex-col gap-1.5">
+                  <label className="text-[11px] text-gray-400 font-medium">Retry Interval (sec)</label>
+                  <input
+                    type="number"
+                    step="0.5"
+                    value={hunyuan3dRetryIntervalSeconds}
+                    onChange={(e) => setHunyuan3dRetryIntervalSeconds(Number(e.target.value))}
+                    className="bg-[#111318] border border-[#232733] text-xs text-white rounded-lg p-2.5 outline-none focus:border-blue-500 font-mono"
+                  />
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2 cursor-pointer text-xs text-gray-300 mt-1">
+                <input
+                  type="checkbox"
+                  checked={hunyuan3dAutoStartService}
+                  onChange={(e) => setHunyuan3dAutoStartService(e.target.checked)}
+                  className="rounded bg-[#111318] border-[#232733] text-blue-600 focus:ring-0"
+                />
+                <Zap size={12} className="text-amber-400" />
+                Automatically start local Hunyuan3D service when stopped
+              </label>
             </div>
           </div>
 
