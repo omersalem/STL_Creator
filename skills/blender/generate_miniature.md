@@ -1,11 +1,19 @@
 # generate_miniature.md — Blender Miniature Generation Skill
 
 > Always read `skills/common/SYSTEM.md` before executing this skill.
+> Always read `skills/blender/character_design_pipeline.md` before modeling.
 
 ---
 
 ## Mission
-Design and generate 3D printable tabletop miniatures (28mm - 32mm scale) with exaggerated details, thick extremities, and integrated bases using the Blender Python API.
+Design and generate 3D printable tabletop miniatures with dramatic readable silhouettes, expressive character identity, exaggerated details, thick extremities, and integrated bases using the Blender Python API.
+
+Before modeling, follow the shared Character Design Pipeline:
+- Analyze character/creature type, age impression, personality, visual theme, mood, art style, target audience, main identity, accessories, and important features.
+- Write `artifacts/character_design_sheet.md`.
+- Establish the miniature silhouette from pose, weapon mass, shield, cloak, armor, hair, creature anatomy, or base terrain before small details.
+- Exaggerate the face and accessories enough to read at 28mm - 40mm scale.
+- Run visual review before export; do not export a generic miniature with unreadable gear.
 
 ---
 
@@ -18,6 +26,7 @@ Design and generate 3D printable tabletop miniatures (28mm - 32mm scale) with ex
 ## Mesh Rules
 - Weld weapons, shields, hair, and armor plates into the main miniature skin using voxel remeshing.
 - Verify the contact points between paws/boots and the base stand are solid.
+- Attach weapons and banners to hands, arms, capes, backpack, terrain, or base with thick contact points.
 
 ---
 
@@ -38,6 +47,7 @@ Design and generate 3D printable tabletop miniatures (28mm - 32mm scale) with ex
 ## Printability Rules
 - Integrate a solid base stand (thickness: 2.0mm - 3.0mm, diameter: 25mm).
 - Orient the model vertically with the base stand flat on the bed.
+- Strengthen wrists, ankles, weapon shafts, horns, tails, banners, and capes before export.
 
 ---
 

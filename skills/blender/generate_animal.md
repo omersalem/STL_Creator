@@ -1,11 +1,19 @@
 # generate_animal.md — Blender Animal Generation Skill
 
 > Always read `skills/common/SYSTEM.md` before executing this skill.
+> Always read `skills/blender/character_design_pipeline.md` before modeling.
 
 ---
 
 ## Mission
-Design and generate 3D printable animal figures (quadrupeds, birds, marine animals) with anatomically sound proportions and stable print bed orientation using the Blender Python API.
+Design and generate 3D printable animal figures with species-specific silhouettes, expressive appeal, stable print bed orientation, and printable proportions using the Blender Python API.
+
+Before modeling, follow the shared Character Design Pipeline:
+- Analyze species, age impression, personality, visual theme, mood, art style, target audience, identity, accessories, and important features.
+- Write `artifacts/character_design_sheet.md`.
+- Establish the animal silhouette from ears, snout, tail, wing shape, body posture, mane, fins, or markings before small details.
+- Use expressive eyes, mouth, brows/eyelids, and head tilt where appropriate.
+- Run visual review before export; do not export a generic quadruped cylinder.
 
 ---
 
@@ -18,6 +26,7 @@ Design and generate 3D printable animal figures (quadrupeds, birds, marine anima
 ## Mesh Rules
 - All four legs and tail must weld cleanly with the torso.
 - Ensure animal ears and snout have closed, thick volumes rather than zero-thickness sheet meshes.
+- Accessories such as collars, bows, saddles, armor, or name tags must be integrated into the body or base.
 
 ---
 
@@ -36,6 +45,7 @@ Design and generate 3D printable animal figures (quadrupeds, birds, marine anima
 ## Printability Rules
 - Orient the animal standing flat on all four legs.
 - Add horizontal base support connections if the limbs are thin or long.
+- Prefer sitting, curled, perched, or base-integrated poses when legs, tails, fins, or wings would become fragile.
 
 ---
 

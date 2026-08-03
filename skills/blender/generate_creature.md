@@ -1,11 +1,19 @@
 # generate_creature.md — Blender Creature Generation Skill
 
 > Always read `skills/common/SYSTEM.md` before executing this skill.
+> Always read `skills/blender/character_design_pipeline.md` before modeling.
 
 ---
 
 ## Mission
-Design and generate 3D printable fantasy creatures, monsters, dragons, and multi-limbed models using the Blender Python API.
+Design and generate 3D printable fantasy creatures, monsters, dragons, and multi-limbed models with strong creature-design identity, readable silhouettes, expressive faces, and printable anatomy using the Blender Python API.
+
+Before modeling, follow the shared Character Design Pipeline:
+- Analyze species, age impression, personality, mood, visual theme, art style, audience, main identity, accessories, and important features.
+- Write `artifacts/character_design_sheet.md`.
+- Establish a creature silhouette from head shape, horns, wings, tail, posture, claws, armor, scales, or base integration before adding surface details.
+- Make the face feel alive through eyes, brow planes, mouth shape, snout, jaw, or mask design.
+- Run visual review before export; do not export a generic monster body with random spikes.
 
 ---
 
@@ -18,6 +26,7 @@ Design and generate 3D printable fantasy creatures, monsters, dragons, and multi
 ## Mesh Rules
 - Overlapping scales, teeth, and claws must be unified with the main body mesh.
 - Smooth transitions between joint segments and skin surfaces.
+- Wings, horns, tails, spikes, and claws must be thick stylized forms connected to the body or base.
 
 ---
 
@@ -35,6 +44,7 @@ Design and generate 3D printable fantasy creatures, monsters, dragons, and multi
 ## Printability Rules
 - Arrange the pose to maximize contact with the print bed, or add custom thick organic base structures.
 - Scale wings to be thicker than 2mm.
+- Avoid long unsupported tails, wings, horns, or tentacles; curl or connect them back into the body/base where possible.
 
 ---
 

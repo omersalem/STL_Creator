@@ -1,11 +1,19 @@
 # generate_bust.md — Blender Bust Generation Skill
 
 > Always read `skills/common/SYSTEM.md` before executing this skill.
+> Always read `skills/blender/character_design_pipeline.md` before modeling.
 
 ---
 
 ## Mission
-Design and generate 3D printable portrait busts (head, neck, and shoulders) with classic pedestal mounts, detailed facial topology, and print-ready support angles using the Blender Python API.
+Design and generate 3D printable portrait busts with clear character identity, expressive facial design, memorable head-and-shoulders silhouette, classic pedestal integration, and print-ready support angles using the Blender Python API.
+
+Before modeling, follow the shared Character Design Pipeline:
+- Analyze subject type, age, personality, visual theme, mood, art style, audience, identity, accessories, and important features.
+- Write `artifacts/character_design_sheet.md`.
+- Establish silhouette from head shape, hair, ears, hat, collar, shoulders, armor, robe, or pedestal before facial detail.
+- Make the face expressive through eyes, mouth, brow, cheek planes, and head angle unless a neutral portrait is explicitly requested.
+- Run visual review before export; do not export a generic head on a cylinder.
 
 ---
 
@@ -18,6 +26,7 @@ Design and generate 3D printable portrait busts (head, neck, and shoulders) with
 ## Mesh Rules
 - Weld the shoulders and neck cleanly to the pedestal support column.
 - Verify facial mesh features (nose, ears) do not contain self-intersections.
+- Merge hair, hats, glasses, masks, collars, jewelry, and shoulder details into the bust shell or pedestal.
 
 ---
 
@@ -38,6 +47,7 @@ Design and generate 3D printable portrait busts (head, neck, and shoulders) with
 ## Printability Rules
 - The pedestal column base must be flat.
 - Orient flat with the bottom of the pedestal facing down.
+- Strengthen ears, noses, hair overhangs, glasses, collars, and neck transitions.
 
 ---
 

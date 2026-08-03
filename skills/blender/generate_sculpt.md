@@ -1,11 +1,19 @@
 # generate_sculpt.md — Blender Sculpt Generation Skill
 
 > Always read `skills/common/SYSTEM.md` before executing this skill.
+> Read `skills/blender/character_design_pipeline.md` when the sculpt includes a character, creature, animal, statue, bust, toy, or miniature.
 
 ---
 
 ## Mission
-Design and generate 3D printable organic sculpted meshes, textures, relief carvings, and free-form artistic shapes using the Blender Python API.
+Design and generate 3D printable organic sculpted meshes, textures, relief carvings, and free-form artistic shapes using the Blender Python API. When the sculpt depicts a living subject, statue, mascot, monster, animal, or miniature, use the shared Character Design Pipeline before modeling.
+
+For character-like sculpts:
+- Analyze identity, personality, theme, mood, audience, style, accessories, and important features.
+- Write `artifacts/character_design_sheet.md`.
+- Establish a readable silhouette and large primary planes before adding texture.
+- Preserve expressive face and identity details during remesh/decimation.
+- Run visual review before export; do not rely on noise texture to create appeal.
 
 ---
 
@@ -18,6 +26,7 @@ Design and generate 3D printable organic sculpted meshes, textures, relief carvi
 ## Mesh Rules
 - Surface features must merge seamlessly with the backing plate or core body.
 - Avoid loose floating particles on the sculpt.
+- For character-like sculpts, integrate hair, clothing, symbols, accessories, and terrain supports into the main body or backing plate.
 
 ---
 
@@ -38,6 +47,7 @@ Design and generate 3D printable organic sculpted meshes, textures, relief carvi
 ## Printability Rules
 - Orient the flat surface of the sculpt backing plate down on the bed.
 - Ensure overhang angles do not exceed 45 degrees where possible to avoid supports.
+- Thicken raised details, relief facial features, leaves, hair locks, and decorative edges so they survive slicing.
 
 ---
 
