@@ -50,7 +50,7 @@ def test_runner_writes_request_response_and_mesh_handoff(tmp_path: Path) -> None
 
     result = run_hunyuan_for_job(
         job_dir,
-        HunyuanConfig(mode="api_server", output_type="glb", text_supported=True),
+        HunyuanConfig(mode="hf_space_remote", api_url="http://127.0.0.1:8080", output_type="glb", text_supported=True),
         adapter=adapter,
     )
 
@@ -107,7 +107,7 @@ def test_runner_records_failures_and_marks_job_failed(tmp_path: Path) -> None:
     with pytest.raises(HunyuanServerError, match="server unavailable"):
         run_hunyuan_for_job(
             job_dir,
-            HunyuanConfig(mode="api_server", text_supported=True),
+            HunyuanConfig(mode="hf_space_remote", api_url="http://127.0.0.1:8080", text_supported=True),
             adapter=FailingAdapter(),
         )
 

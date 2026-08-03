@@ -2,7 +2,7 @@
   "id": "character_hunyuan_adapter",
   "name": "Hunyuan3D Character Adapter",
   "pipeline": "organic_character",
-  "modes": ["dry_run", "api_server", "disabled"],
+  "modes": ["hf_space_remote", "dry_run", "disabled"],
   "entrypoint": "src.agents.character.hunyuan.runner:run_hunyuan_for_job",
   "source_artifacts": [
     "artifacts/enhanced_prompt.json",

@@ -32,17 +32,17 @@ class ApplicationSettings(BaseModel):
     output_folder: str = ""
     theme: ThemeType = "dark"
 
-    # Hunyuan3D Service Settings
+    # Tencent Hunyuan3D 2.1 Remote Hugging Face Space API Settings
     hunyuan3d_enabled: bool = True
-    hunyuan3d_executable_path: str = ""
-    hunyuan3d_startup_command: str = "start_hunyuan3d.bat"
-    hunyuan3d_working_directory: str = ""
-    hunyuan3d_api_base_url: str = "http://127.0.0.1:8000"
-    hunyuan3d_health_endpoint: str = "/health"
-    hunyuan3d_startup_timeout_seconds: int = Field(default=60, ge=5, le=300)
-    hunyuan3d_retry_interval_seconds: float = Field(default=2.0, ge=0.5, le=10.0)
-    hunyuan3d_auto_start_service: bool = True
-    hunyuan3d_auto_stop_service: bool = False
+    hunyuan3d_provider: str = "Tencent Hunyuan3D 2.1 Hugging Face Space"
+    hunyuan3d_space_url: str = "https://huggingface.co/spaces/Tencent/Hunyuan3D-2.1"
+    hunyuan3d_api_base_url: str = "https://tencent-hunyuan3d-2-1.hf.space"
+    hunyuan3d_api_token: str = ""
+    hunyuan3d_request_timeout: int = Field(default=300, ge=30, le=1200)
+    hunyuan3d_retry_count: int = Field(default=3, ge=1, le=10)
+    hunyuan3d_polling_interval: float = Field(default=3.0, ge=1.0, le=15.0)
+    hunyuan3d_max_job_duration: int = Field(default=600, ge=60, le=3600)
+    hunyuan3d_concurrent_requests: int = Field(default=1, ge=1, le=5)
 
     model_config = ConfigDict(
         alias_generator=to_camel,

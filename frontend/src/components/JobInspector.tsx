@@ -67,7 +67,7 @@ function engineColor(engine: RecommendedEngine): string {
 
 function engineLabel(engine: RecommendedEngine): string {
   if (engine === 'cadquery') return 'CadQuery (Engineering Specialist)';
-  if (engine === 'hunyuan3d') return 'Hunyuan3D (Artistic Specialist)';
+  if (engine === 'hunyuan3d') return 'Tencent Hunyuan3D 2.1 (Remote API)';
   return 'Blender (Optimization & Repair)';
 }
 

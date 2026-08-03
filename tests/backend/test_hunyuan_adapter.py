@@ -14,6 +14,15 @@ from src.agents.character.hunyuan.errors import (
     UnsupportedHunyuanInputError,
 )
 
+# Convenience: a config that points at a local stub URL so the adapter can
+# build valid HTTP requests without reaching the real HF Space.
+_STUB_URL = "http://127.0.0.1:8080"
+
+
+def _hf_config(**kwargs) -> HunyuanConfig:
+    """Return an hf_space_remote config pointing at the local stub."""
+    return HunyuanConfig(mode="hf_space_remote", api_url=_STUB_URL, **kwargs)
+
 
 class FakeResponse:
     def __init__(self, body: bytes, content_type: str = "application/octet-stream") -> None:
@@ -54,15 +63,16 @@ def test_api_adapter_posts_text_when_text_supported() -> None:
 
     result, mesh = adapter.generate(
         request,
-        HunyuanConfig(mode="api_server", text_supported=True, timeout_seconds=15),
+        _hf_config(text_supported=True, timeout_seconds=15),
     )
 
     body = json.loads(calls[0][0].data.decode("utf-8"))
-    assert calls[0][0].full_url == "http://127.0.0.1:8080/generate"
+    assert calls[0][0].full_url == f"{_STUB_URL}/generate"
     assert body["text"] == "Structured prompt"
     assert body["type"] == "glb"
     assert calls[0][1] == 15
     assert result.status == "success"
+    assert result.mode == "hf_space_remote"
     assert result.content_type == "model/gltf-binary"
     assert mesh == b"mesh-bytes"
 
@@ -79,7 +89,7 @@ def test_api_adapter_uses_reference_image_before_text(tmp_path: Path) -> None:
     adapter = ApiServerHunyuanAdapter(urlopen_func=fake_urlopen)
     adapter.generate(
         HunyuanRequest(prompt="Structured prompt", output_type="glb"),
-        HunyuanConfig(mode="api_server", text_supported=True),
+        _hf_config(text_supported=True),
         reference_image=image,
     )
 
@@ -94,7 +104,7 @@ def test_api_adapter_rejects_text_when_text_not_supported() -> None:
     with pytest.raises(UnsupportedHunyuanInputError):
         adapter.generate(
             HunyuanRequest(prompt="Structured prompt"),
-            HunyuanConfig(mode="api_server", text_supported=False),
+            _hf_config(text_supported=False),
         )
 
 
@@ -109,7 +119,7 @@ def test_api_adapter_accepts_json_model_base64() -> None:
 
     result, mesh = adapter.generate(
         HunyuanRequest(prompt="Structured prompt", output_type="glb"),
-        HunyuanConfig(mode="api_server", text_supported=True),
+        _hf_config(text_supported=True),
     )
 
     assert result.content_type == "application/json"
@@ -127,7 +137,7 @@ def test_api_adapter_rejects_json_local_path_only() -> None:
     with pytest.raises(HunyuanServerResponseError):
         adapter.generate(
             HunyuanRequest(prompt="Structured prompt"),
-            HunyuanConfig(mode="api_server", text_supported=True),
+            _hf_config(text_supported=True),
         )
 
 
@@ -146,5 +156,5 @@ def test_api_adapter_wraps_http_errors() -> None:
     with pytest.raises(HunyuanServerError, match="500"):
         adapter.generate(
             HunyuanRequest(prompt="Structured prompt"),
-            HunyuanConfig(mode="api_server", text_supported=True),
+            _hf_config(text_supported=True),
         )

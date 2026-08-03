@@ -36,6 +36,30 @@ def get_health() -> dict[str, str]:
 
 
 # ---------------------------------------------------------------------------
+# Environment Readiness & Runtime Management
+# ---------------------------------------------------------------------------
+
+
+@router.get("/environment/status", response_model=dict[str, object])
+def get_environment_status() -> dict[str, object]:
+    """Retrieve environment readiness status and cached runtime state."""
+    from src.shared.environment import EnvironmentManager
+    mgr = EnvironmentManager()
+    cached = mgr.get_cached_state()
+    if cached:
+        return cached
+    return mgr.initialize_environment()
+
+
+@router.post("/environment/initialize", response_model=dict[str, object])
+def initialize_environment() -> dict[str, object]:
+    """Perform full 6-step environment boot sequence and return formatted report."""
+    from src.shared.environment import EnvironmentManager
+    mgr = EnvironmentManager()
+    return mgr.initialize_environment()
+
+
+# ---------------------------------------------------------------------------
 # Hunyuan3D Local Runtime Service Orchestration
 # ---------------------------------------------------------------------------
 

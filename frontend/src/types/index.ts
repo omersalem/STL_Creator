@@ -15,17 +15,16 @@ export interface Settings {
   outputFolder: string;
   theme: ThemeType;
 
-  // Hunyuan3D Service Settings
+  // Tencent Hunyuan3D 2.1 Hugging Face Space Remote API Settings
   hunyuan3dEnabled?: boolean;
-  hunyuan3dExecutablePath?: string;
-  hunyuan3dStartupCommand?: string;
-  hunyuan3dWorkingDirectory?: string;
+  hunyuan3dProvider?: string;
+  hunyuan3dSpaceUrl?: string;
   hunyuan3dApiBaseUrl?: string;
-  hunyuan3dHealthEndpoint?: string;
-  hunyuan3dStartupTimeoutSeconds?: number;
-  hunyuan3dRetryIntervalSeconds?: number;
-  hunyuan3dAutoStartService?: boolean;
-  hunyuan3dAutoStopService?: boolean;
+  hunyuan3dApiToken?: string;
+  hunyuan3dRequestTimeout?: number;
+  hunyuan3dRetryCount?: number;
+  hunyuan3dPollingInterval?: number;
+  hunyuan3dMaxJobDuration?: number;
 }
 
 // ─── Jobs ────────────────────────────────────────────────────────────────────
